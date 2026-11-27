@@ -1,0 +1,45 @@
+name: CI
+
+# Static checks, unit tests and a production build on every push and PR.
+# No secrets needed: the build does not talk to Supabase.
+# RLS and E2E tests need a live Supabase project and run locally (npm run test:rls / test:e2e).
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      # Not a secret: the market that "/" redirects to. next.config reads it.
+      DEFAULT_MARKET_SLUG: paisley
+      NEXT_TELEMETRY_DISABLED: 1
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+
+      - run: npm ci
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Typecheck
+        run: npm run typecheck
+
+      - name: Unit tests
+        run: npm test
+
+      - name: Build
+        run: npm run build

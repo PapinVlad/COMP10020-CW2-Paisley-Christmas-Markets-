@@ -1,0 +1,38 @@
+@import "tailwindcss";
+
+/*
+ * Placeholder palette for the Iteration 0 skeleton.
+ * The real palette is chosen in Iteration 1 and later comes from markets.theme,
+ * so components only use these semantic names, never raw colours.
+ * All text/background pairs below meet WCAG 2.2 AA (4.5:1 or better).
+ */
+:root {
+  --night: #14213d; /* deep night blue */
+  --snow: #f8f6f0; /* off-white snow */
+  --ink: #1f2430; /* body text on snow */
+  --ink-muted: #4a5160; /* secondary text on snow */
+  --gold: #e9b949; /* string-light gold, accents only */
+}
+
+@theme inline {
+  --color-night: var(--night);
+  --color-snow: var(--snow);
+  --color-ink: var(--ink);
+  --color-ink-muted: var(--ink-muted);
+  --color-gold: var(--gold);
+  --font-sans: var(--font-body);
+}
+
+html {
+  font-size: 100%; /* respect the user's browser setting; 1rem = 16px by default */
+}
+
+body {
+  background: var(--snow);
+  color: var(--ink);
+}
+
+:focus-visible {
+  outline: 3px solid var(--gold);
+  outline-offset: 2px;
+}

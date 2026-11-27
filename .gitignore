@@ -1,0 +1,63 @@
+# See https://help.github.com/articles/ignoring-files/ for more about ignoring files.
+
+# dependencies
+/node_modules
+/.pnp
+.pnp.*
+.yarn/*
+!.yarn/patches
+!.yarn/plugins
+!.yarn/releases
+!.yarn/versions
+
+# testing
+/coverage
+
+# next.js
+/.next/
+/out/
+
+# production
+/build
+
+# misc
+.DS_Store
+*.pem
+
+# debug
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+.pnpm-debug.log*
+
+# env files: secrets stay local; only the empty template is committed
+.env*
+!.env.local.example
+
+# vercel
+.vercel
+
+# typescript
+*.tsbuildinfo
+next-env.d.ts
+
+# playwright
+/test-results/
+/playwright-report/
+/blob-report/
+/playwright/.cache/
+
+# screenshots from ad-hoc checks (report evidence goes to docs/screenshots/)
+/.screenshots/
+
+# AI assistant tooling (Claude Code, skills, plugins): kept local, not part of the project
+.claude/
+CLAUDE.md
+CLAUDE.local.md
+AGENTS.md
+skills-lock.json
+.impeccable/
+.mcp.json
+
+# Project notes, plans and report material: kept local
+docs/

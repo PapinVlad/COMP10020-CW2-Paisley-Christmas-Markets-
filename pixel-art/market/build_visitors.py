@@ -33,24 +33,52 @@ LEGS = [
 ]
 BOB = [0, -1, 0, -1]
 
+# Father Christmas on his rounds: same walk, his own head and coat.
+# X is the white fur (hat trim, beard, hem), Z his belt and Y the buckle.
+SANTA_HEAD = [
+    "..o.HH..........",
+    "...HHHHH........",
+    "..XXXXXX........",
+    "...hFFFFF.......",
+    "...hFFEFF.......",
+    "...XXXXXX.......",
+    "....XXXX........",
+]
+SANTA_BODY = [
+    "...CCCCC........",
+    "...CCCCC........",
+    "...ZZZYZ........",
+    "...CCCCC........",
+    "...XXXXX........",
+]
+
 VISITORS = {
     # coat, coat shade, hat, scarf, skin, hair
     "visitor-a": ("wine-500", "wine-700", "night-600", "gold-500", "wood-300", "wood-900"),
     "visitor-b": ("fir-500", "fir-800", "gold-500", "snow-200", "wood-500", "night-950"),
     "visitor-c": ("night-600", "night-800", "wine-500", "gold-200", "wood-700", "night-950"),
+    "santa-walk": ("wine-500", "wine-700", "wine-500", "snow-50", "wood-300", "snow-200"),
+}
+# Per-sprite overrides: head and body maps, trouser colours (near, far leg).
+SHAPES = {
+    "santa-walk": {"head": SANTA_HEAD, "body": SANTA_BODY, "legs": ("wine-700", "night-950")},
 }
 
 
-def draw_frame(s, i, colours):
+def draw_frame(s, i, colours, shape=None):
     coat, shade, hat, scarf, skin, hair = colours
+    shape = shape or {}
+    head, body = shape.get("head", HEAD), shape.get("body", BODY)
+    near, far = shape.get("legs", ("night-800", "night-950"))
     lg = {
         "H": C[hat], "o": C["snow-50"], "h": C[hair], "F": C[skin], "E": C["night-950"],
         "X": C[scarf], "C": C[coat], "c": C[shade],
-        "T": C["night-800"], "t": C["night-950"], "B": C["wood-900"],
+        "T": C[near], "t": C[far], "B": C["wood-900"],
+        "Z": C["night-950"], "Y": C["gold-500"],
     }
     top = 2 + BOB[i]  # leave room for the outline
-    blit(s, HEAD, lg, oy=top)
-    blit(s, BODY, lg, oy=top + len(HEAD))
+    blit(s, head, lg, oy=top)
+    blit(s, body, lg, oy=top + len(head))
     # swinging arm: two pixels of coat shade
     ax = ARM_X[i]
     for dy in (1, 2, 3):
@@ -71,7 +99,7 @@ def build():
             if i:
                 s.add_frame(copy=False)
             s.frame(i + 1)
-            draw_frame(s, i, colours)
+            draw_frame(s, i, colours, SHAPES.get(name))
         s.set_duration(150)
         s.tag("walk", 1, 4)
         s.save_spritesheet(PUBLIC / f"{name}.png", layout="horizontal", json_path=None)

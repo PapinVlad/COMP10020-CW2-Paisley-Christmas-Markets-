@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useMemo, useRef, useState } from "react";
+import { MapWalkers } from "@/components/map-walkers";
 import { ButtonLink } from "@/components/ui/button";
 import type { PlotWithStall } from "@/lib/data/types";
 import { layoutMap } from "@/lib/map/layout";
@@ -25,7 +26,7 @@ export function plotLabel(plot: PlotWithStall): string {
 /**
  * The interactive pixel map. Stalls are real <button>s in a CSS grid, so the
  * map works by keyboard and screen reader; a list view shows the same plots.
- * Trees, ground and twinkling lights are decoration (aria-hidden).
+ * Trees, ground, twinkling lights and walking visitors are decoration (aria-hidden).
  */
 export function MarketMap({ marketSlug, cols, rows, plots }: MarketMapProps) {
   const [view, setView] = useState<"map" | "list">("map");
@@ -125,6 +126,8 @@ export function MarketMap({ marketSlug, cols, rows, plots }: MarketMapProps) {
                   ),
               )}
             </div>
+            {/* Visitors strolling the paths: decoration above the huts, never in the way of a click */}
+            <MapWalkers grid={grid} />
           </div>
         </div>
         <MapKey />

@@ -107,12 +107,12 @@ test.describe("reduced motion", () => {
   test("nothing animates when the visitor asks for reduced motion", async ({ page }) => {
     await page.goto(`/${market}`);
     const names = await page.evaluate(() =>
-      [".sprite-santa", ".garland-bulb-a", ".map-plot[data-category]"].map((sel) => {
+      [".sprite-santa", ".garland-bulb-a", ".map-plot[data-category]", ".walker", ".walker-face", ".walker-strip"].map((sel) => {
         const el = document.querySelector(sel);
         return el ? getComputedStyle(el).animationName : "missing";
       }),
     );
-    expect(names).toEqual(["none", "none", "none"]);
+    expect(names).toEqual(["none", "none", "none", "none", "none", "none"]);
   });
 });
 

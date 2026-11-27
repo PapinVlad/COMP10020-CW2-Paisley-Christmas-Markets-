@@ -23,6 +23,7 @@ export const sprites = {
   visitorA: { src: "/sprites/visitor-a.png", frameWidth: 16, frameHeight: 20, frames: 4, frameMs: 150 },
   visitorB: { src: "/sprites/visitor-b.png", frameWidth: 16, frameHeight: 20, frames: 4, frameMs: 150 },
   visitorC: { src: "/sprites/visitor-c.png", frameWidth: 16, frameHeight: 20, frames: 4, frameMs: 150 },
+  santaWalk: { src: "/sprites/santa-walk.png", frameWidth: 16, frameHeight: 20, frames: 4, frameMs: 150 },
   // Frame 1 is the static pose (reduced motion); frames 2-5 are the wave.
   santa: { src: "/sprites/santa.png", frameWidth: 64, frameHeight: 64, frames: 5, frameMs: 140 },
 } as const satisfies Record<string, SpriteSheet>;

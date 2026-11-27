@@ -408,6 +408,62 @@ a,
   }
 }
 
+/*
+ * Walking visitors. Three nested boxes so that only transform ever animates:
+ * .walker moves along the route (per-walker @keyframes in tile units, written by
+ * MapWalkers), .walker-face flips left/right at each corner, and .walker-strip
+ * slides the 4-frame walk sheet behind a one-frame window.
+ */
+.map-walkers {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: calc(var(--rows) * 2 + 2); /* above every hut and tree */
+}
+.walker {
+  position: absolute;
+  left: 0;
+  /* 16×20 sprite: the feet land in the lower part of the path tile */
+  top: calc(var(--tile) * -0.4);
+  width: var(--tile);
+  height: calc(var(--tile) * 1.25);
+}
+.walker-face {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+}
+.walker-strip {
+  width: 400%;
+  height: 100%;
+  background: 0 0 / 100% 100% no-repeat;
+  image-rendering: pixelated;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .walker {
+    animation: var(--route) var(--dur) linear var(--delay) infinite;
+  }
+  .walker-face {
+    animation: var(--face) var(--dur) step-end var(--delay) infinite;
+  }
+  .walker-strip {
+    animation: walker-step 600ms steps(4) infinite; /* 4 frames × 150 ms */
+  }
+  [data-motion="paused"] .walker,
+  [data-motion="paused"] .walker-face,
+  [data-motion="paused"] .walker-strip,
+  .map-walkers[data-offscreen] .walker,
+  .map-walkers[data-offscreen] .walker-face,
+  .map-walkers[data-offscreen] .walker-strip {
+    animation-play-state: paused;
+  }
+}
+@keyframes walker-step {
+  to {
+    transform: translateX(-100%);
+  }
+}
+
 /* The stall dialog: a framed sign over a dimmed market. */
 .plot-dialog::backdrop {
   background: color-mix(in srgb, var(--night-950) 60%, transparent);

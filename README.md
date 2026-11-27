@@ -1,4 +1,4 @@
-# Seasonal Markets: Paisley Christmas Markets proof of concept
+# Markthalle: Paisley Christmas Markets proof of concept
 
 University coursework for UWS COMP10020 Internet Technologies (Coursework 2).
 
@@ -10,7 +10,7 @@ A fictional software house pitches a white-label web platform for seasonal marke
 
 Every market is a row of data with its own theme, so the same app serves any other market.
 
-**Live site:** _not deployed yet (Iteration 0)_
+**Live site:** https://paisleychristmasmarkets.vercel.app (redirects to the default market, `/paisley`)
 
 ## Tech stack
 
@@ -30,6 +30,10 @@ cp .env.local.example .env.local   # then fill in the Supabase URL, publishable 
 npm run dev                        # http://localhost:3000 → redirects to the default market
 ```
 
+## Data
+
+Pages read through a data access layer (`lib/data`). `DATA_SOURCE=mock` (the default for now) uses the mock API in `mock/db.json`; `supabase` switches to the database once its schema exists. Every row is validated with zod before a page sees it.
+
 ## Site structure
 
 - Every market's public pages live under its slug: `/paisley`, `/paisley/stalls`, `/paisley/visit`, `/paisley/faq`, `/paisley/traders`, `/paisley/apply/A7`. The second demo market, `/winter-lights`, uses the same pages with its own data.
@@ -41,6 +45,7 @@ npm run dev                        # http://localhost:3000 → redirects to the 
 | Script | What it does |
 | --- | --- |
 | `npm run dev` | Development server |
+| `npm run mock` | Mock API (json-server) on http://localhost:3001, serving `mock/db.json`; set `MOCK_API_URL=http://localhost:3001` in `.env.local` to make the site read from it |
 | `npm run lint` | ESLint |
 | `npm run typecheck` | Generates Next.js route types, then runs `tsc --noEmit` |
 | `npm test` | Unit tests (Vitest, no network) |
@@ -56,6 +61,7 @@ Coming soon.
 
 | Asset | Source | Licence |
 | --- | --- | --- |
-| Geist (body font) | Vercel, via `next/font/google` | SIL Open Font License 1.1 |
+| Jacquard 24, Pixelify Sans, Atkinson Hyperlegible (fonts) | Google Fonts, via `next/font/google` | SIL Open Font License 1.1 |
+| Pixel-art sprites (`public/sprites`) | Original, drawn in code (`pixel-art/market`) | Own work |
 
 All organisations, traders and people in the demo data are fictional.

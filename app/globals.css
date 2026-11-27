@@ -1,38 +1,516 @@
 @import "tailwindcss";
 
 /*
- * Placeholder palette for the Iteration 0 skeleton.
- * The real palette is chosen in Iteration 1 and later comes from markets.theme,
- * so components only use these semantic names, never raw colours.
- * All text/background pairs below meet WCAG 2.2 AA (4.5:1 or better).
+ * Default market theme. Values mirror lib/theme/palette.ts (a unit test keeps
+ * them in sync). A market's own palette (markets.theme) will override these
+ * variables, so components use token names only, never hex values.
  */
 :root {
-  --night: #14213d; /* deep night blue */
-  --snow: #f8f6f0; /* off-white snow */
-  --ink: #1f2430; /* body text on snow */
-  --ink-muted: #4a5160; /* secondary text on snow */
-  --gold: #e9b949; /* string-light gold, accents only */
+  --night-950: #101a33;
+  --night-800: #1e2f57;
+  --night-600: #34528a;
+  --snow-50: #f4f7fb;
+  --snow-200: #dce5ef;
+  --frost-400: #9db0c6;
+  --wood-900: #3a2418;
+  --wood-700: #6e4128;
+  --wood-500: #a8703f;
+  --wood-300: #dca468;
+  --gold-500: #f4b63c;
+  --gold-200: #ffe39a;
+  --wine-700: #8f1d2e;
+  --wine-500: #c9374a;
+  --fir-800: #1d4a3a;
+  --fir-500: #3f7f5d;
+
+  /* One art pixel at UI scale. Frames, bevels and stripes are multiples of it. */
+  --px: 4px;
+
+  /* Focus colour depends on the surface: midnight on snow (16:1), gold on night (7.3:1). */
+  --focus: var(--night-950);
+}
+
+/* Any night-coloured surface (header, hero sky) switches the focus colour to gold. */
+.on-night {
+  --focus: var(--gold-500);
 }
 
 @theme inline {
-  --color-night: var(--night);
-  --color-snow: var(--snow);
-  --color-ink: var(--ink);
-  --color-ink-muted: var(--ink-muted);
-  --color-gold: var(--gold);
+  --color-night-950: var(--night-950);
+  --color-night-800: var(--night-800);
+  --color-night-600: var(--night-600);
+  --color-snow-50: var(--snow-50);
+  --color-snow-200: var(--snow-200);
+  --color-frost-400: var(--frost-400);
+  --color-wood-900: var(--wood-900);
+  --color-wood-700: var(--wood-700);
+  --color-wood-500: var(--wood-500);
+  --color-wood-300: var(--wood-300);
+  --color-gold-500: var(--gold-500);
+  --color-gold-200: var(--gold-200);
+  --color-wine-700: var(--wine-700);
+  --color-wine-500: var(--wine-500);
+  --color-fir-800: var(--fir-800);
+  --color-fir-500: var(--fir-500);
+
+  /* Semantic aliases used by the Iteration 0 layout. */
+  --color-night: var(--night-800);
+  --color-snow: var(--snow-50);
+  --color-ink: var(--night-950);
+  --color-ink-muted: var(--wood-700);
+  --color-gold: var(--gold-500);
+
   --font-sans: var(--font-body);
+  --font-display: var(--font-jacquard);
+  --font-pixel: var(--font-pixelify);
 }
 
+/* ---------- Base and browser surfaces ---------- */
+
 html {
-  font-size: 100%; /* respect the user's browser setting; 1rem = 16px by default */
+  font-size: 100%; /* respect the visitor's browser setting */
+  -webkit-tap-highlight-color: transparent;
+  -webkit-text-size-adjust: 100%;
+  scrollbar-color: var(--night-600) var(--snow-200);
 }
 
 body {
-  background: var(--snow);
-  color: var(--ink);
+  background: var(--snow-50);
+  color: var(--night-950);
+  font-size: 1.125rem; /* 18px body: readable outdoors on a phone */
+  line-height: 1.6;
+}
+
+::selection {
+  background: var(--gold-200);
+  color: var(--night-950);
 }
 
 :focus-visible {
-  outline: 3px solid var(--gold);
-  outline-offset: 2px;
+  outline: 3px solid var(--focus);
+  outline-offset: 3px;
+}
+
+a {
+  text-underline-offset: 0.2em;
+  text-decoration-thickness: 2px;
+}
+
+input,
+textarea,
+select {
+  font-size: max(16px, 1em); /* never under 16px, so iOS does not zoom into fields */
+  caret-color: var(--wine-500);
+  accent-color: var(--night-800);
+}
+
+button,
+a,
+[role="button"] {
+  touch-action: manipulation;
+}
+
+/*
+ * Pixelify Sans draws its "fi" ligature like an "A" ("fields" reads "Aelds"),
+ * so ligatures are off wherever the pixel face is used.
+ */
+.font-pixel,
+.btn {
+  font-variant-ligatures: none;
+  /* Only the regular (400) is loaded: from 500 up its capital C closes up and reads
+     as O ("Ohristmas"). Never let the browser fake a bold either. */
+  font-synthesis-weight: none;
+}
+
+/* Pixel art is scaled by whole multiples and must stay crisp. */
+.pixelated {
+  image-rendering: pixelated;
+}
+
+/* ---------- Pixel components ---------- */
+
+@layer components {
+  /*
+   * A pixel frame: a one-art-pixel outline with notched corners, like a sprite
+   * outline. Drawn with four equal shadows (no blur, no offset in one direction),
+   * so it is an outline, not a drop shadow.
+   */
+  .px-frame {
+    --frame: var(--night-950);
+    --fw: var(--px);
+    box-shadow:
+      0 calc(var(--fw) * -1) 0 0 var(--frame),
+      0 var(--fw) 0 0 var(--frame),
+      calc(var(--fw) * -1) 0 0 0 var(--frame),
+      var(--fw) 0 0 0 var(--frame);
+  }
+
+  /* Buttons are wooden and lantern-lit signs: a face colour, a light top edge and a shaded bottom edge. */
+  .btn {
+    --frame: var(--night-950);
+    --face: var(--gold-500);
+    --face-hover: var(--gold-200);
+    --edge-light: var(--gold-200);
+    --edge-shade: var(--wood-300);
+    --label: var(--night-950);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    min-height: 2.75rem;
+    padding: 0.5rem 1.25rem;
+    margin: var(--px);
+    font-family: var(--font-pixel);
+    font-size: 1.125rem;
+    font-weight: 400;
+    line-height: 1.1;
+    color: var(--label);
+    background: var(--face);
+    text-decoration: none;
+    cursor: pointer;
+    user-select: none;
+    -webkit-user-select: none;
+    box-shadow:
+      inset 0 var(--px) 0 0 var(--edge-light),
+      inset 0 calc(var(--px) * -1) 0 0 var(--edge-shade),
+      0 calc(var(--px) * -1) 0 0 var(--frame),
+      0 var(--px) 0 0 var(--frame),
+      calc(var(--px) * -1) 0 0 0 var(--frame),
+      var(--px) 0 0 0 var(--frame);
+  }
+  .btn:focus-visible {
+    outline-offset: calc(var(--px) + 3px);
+  }
+  /* Pressed: the sign sinks by half an art pixel and its shade moves to the top edge. */
+  .btn:active:not(:disabled, [aria-disabled="true"]) {
+    transform: translateY(2px);
+    box-shadow:
+      inset 0 var(--px) 0 0 var(--edge-shade),
+      0 calc(var(--px) * -1) 0 0 var(--frame),
+      0 var(--px) 0 0 var(--frame),
+      calc(var(--px) * -1) 0 0 0 var(--frame),
+      var(--px) 0 0 0 var(--frame);
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .btn:hover:not(:disabled, [aria-disabled="true"]) {
+      background: var(--face-hover);
+    }
+  }
+  .btn-plank {
+    --face: var(--wood-700);
+    --face-hover: var(--wood-900);
+    --edge-light: var(--wood-500);
+    --edge-shade: var(--wood-900);
+    --label: var(--snow-50);
+  }
+  .btn-danger {
+    --face: var(--wine-700);
+    --face-hover: var(--wine-500);
+    --edge-light: var(--wine-500);
+    --edge-shade: var(--wood-900);
+    --label: var(--snow-50);
+  }
+  .btn:disabled,
+  .btn[aria-disabled="true"] {
+    --frame: var(--frost-400);
+    --face: var(--snow-200);
+    --edge-light: var(--snow-200);
+    --edge-shade: var(--snow-200);
+    --label: var(--night-600);
+    cursor: not-allowed;
+  }
+
+  /* Text inputs: a two-pixel frame that darkens on focus and turns red on error. */
+  .field-input {
+    --frame: var(--night-600);
+    --fw: 2px;
+    width: 100%;
+    min-height: 2.75rem;
+    margin: 2px 0;
+    padding: 0.5rem 0.75rem;
+    background: var(--snow-50);
+    color: var(--night-950);
+    border: 0;
+    border-radius: 0;
+  }
+  .field-input::placeholder {
+    color: var(--wood-700);
+    opacity: 1;
+  }
+  .field-input:focus-visible {
+    --frame: var(--night-950);
+    --fw: 3px;
+  }
+  .field-input[aria-invalid="true"] {
+    --frame: var(--wine-500);
+    --fw: 3px;
+  }
+  .field-input:disabled {
+    --frame: var(--frost-400);
+    background: var(--snow-200);
+    color: var(--night-600);
+    cursor: not-allowed;
+  }
+
+  /* Red-and-snow striped canopy, after the cloth roofs of Nuremberg's market stalls. */
+  .canopy-stripes {
+    --stripe: var(--wine-500);
+    background: repeating-linear-gradient(
+      90deg,
+      var(--stripe) 0 calc(var(--px) * 3),
+      var(--snow-50) calc(var(--px) * 3) calc(var(--px) * 6)
+    );
+  }
+}
+
+
+/* ---------- String lights ---------- */
+
+.garland-bulb-a {
+  fill: var(--gold-500);
+}
+.garland-bulb-b {
+  fill: var(--gold-200);
+}
+@media (prefers-reduced-motion: no-preference) {
+  /* Bulbs swap brightness in two hard steps, like old filament lights. */
+  .garland-bulb-a {
+    animation: twinkle 1.6s steps(1, end) infinite;
+  }
+  .garland-bulb-b {
+    animation: twinkle 1.6s steps(1, end) -0.8s infinite; /* half a cycle out of step */
+  }
+  [data-motion="paused"] .garland-bulb-a,
+  [data-motion="paused"] .garland-bulb-b {
+    animation-play-state: paused;
+  }
+}
+@keyframes twinkle {
+  0%,
+  49.9% {
+    fill: var(--gold-500);
+  }
+  50%,
+  100% {
+    fill: var(--gold-200);
+  }
+}
+
+/* ---------- Sprites used by the chrome ---------- */
+
+/* The brand mark: a drinks hut (16×16) at ×2, first frame of its strip. */
+.sprite-brand {
+  display: inline-block;
+  width: 32px;
+  height: 32px;
+  background: url("/sprites/hut-drinks.png") 0 0 / 64px 32px no-repeat;
+  image-rendering: pixelated;
+}
+
+/* ---------- Market map ---------- */
+
+/* One map tile = 16 art pixels at a whole-number scale: ×2 on phones, ×3 on tablets, ×4 on desktops. */
+.market-map {
+  --tile: 32px;
+}
+@media (min-width: 640px) {
+  .market-map {
+    --tile: 48px;
+  }
+}
+@media (min-width: 1024px) {
+  .market-map {
+    --tile: 64px;
+  }
+}
+.map-grid {
+  display: grid;
+  grid-template-columns: repeat(var(--cols), var(--tile));
+  grid-template-rows: repeat(var(--rows), var(--tile));
+}
+.map-ground {
+  background: url("/sprites/ground.png") 0 0 / calc(var(--tile) * 4) var(--tile) no-repeat;
+  image-rendering: pixelated;
+}
+.map-ground[data-ground="snow-b"] {
+  background-position-x: calc(var(--tile) * -1);
+}
+.map-ground[data-ground="path-ew"] {
+  background-position-x: calc(var(--tile) * -2);
+}
+.map-ground[data-ground="path-ns"] {
+  background-position-x: calc(var(--tile) * -3);
+}
+/* Fir trees are 16×24: they stand in their cell and overhang the cell above. */
+.map-tree {
+  align-self: end;
+  height: calc(var(--tile) * 1.5);
+  background: url("/sprites/fir.png") 0 0 / var(--tile) calc(var(--tile) * 1.5) no-repeat;
+  image-rendering: pixelated;
+  pointer-events: none;
+}
+.map-plot {
+  position: relative;
+  background: 0 0 / calc(var(--tile) * 2) var(--tile) no-repeat;
+  image-rendering: pixelated;
+  cursor: pointer;
+}
+.map-plot[data-kind="free"] {
+  background-image: url("/sprites/free-plot.png");
+  background-size: var(--tile) var(--tile);
+}
+.map-plot[data-kind="unavailable"] {
+  background-image: url("/sprites/free-plot.png");
+  background-size: var(--tile) var(--tile);
+  opacity: 0.45;
+  cursor: default;
+}
+.map-plot[data-category="food"] {
+  background-image: url("/sprites/hut-food.png");
+}
+.map-plot[data-category="drinks"] {
+  background-image: url("/sprites/hut-drinks.png");
+}
+.map-plot[data-category="crafts"] {
+  background-image: url("/sprites/hut-crafts.png");
+}
+.map-plot[data-category="gifts"] {
+  background-image: url("/sprites/hut-gifts.png");
+}
+.map-plot:focus-visible {
+  outline-offset: 0;
+}
+@media (hover: hover) and (pointer: fine) {
+  button.map-plot:hover {
+    transform: translateY(calc(var(--tile) / -16)); /* lift by one art pixel */
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  /* The hut's string lights twinkle: two frames of the sprite strip. */
+  .map-plot[data-category] {
+    animation: hut-twinkle 1.6s steps(1, end) infinite;
+  }
+  .map-plot[data-category]:nth-child(odd) {
+    animation-delay: -0.8s;
+  }
+  [data-motion="paused"] .map-plot[data-category] {
+    animation-play-state: paused;
+  }
+}
+@keyframes hut-twinkle {
+  0%,
+  49.9% {
+    background-position-x: 0;
+  }
+  50%,
+  100% {
+    background-position-x: calc(var(--tile) * -1);
+  }
+}
+
+/* The stall dialog: a framed sign over a dimmed market. */
+.plot-dialog::backdrop {
+  background: color-mix(in srgb, var(--night-950) 60%, transparent);
+}
+
+/* ---------- Hero: Santa in the candle arch ---------- */
+
+/* Arch and Santa share one whole-number scale: ×2 on phones, ×3 on tablets, ×4 on desktops. */
+.hero-stage {
+  --s: 2;
+  width: calc(var(--aw) * var(--s) * 1px);
+  height: calc(var(--ah) * var(--s) * 1px);
+}
+@media (min-width: 640px) {
+  .hero-stage {
+    --s: 3;
+  }
+}
+@media (min-width: 1024px) {
+  .hero-stage {
+    --s: 4;
+  }
+}
+.sprite-santa {
+  width: calc(64px * var(--s));
+  height: calc(64px * var(--s));
+  margin-bottom: calc(1px * var(--s));
+  background: url("/sprites/santa.png") 0 0 / calc(320px * var(--s)) calc(64px * var(--s)) no-repeat;
+  image-rendering: pixelated;
+}
+@media (prefers-reduced-motion: no-preference) {
+  /* Frame 1 is held, then frames 2-5 wave (the sprite's own timing: 1200 ms + 4 × 140 ms). */
+  .sprite-santa {
+    animation: santa-wave 1.76s step-end infinite;
+  }
+  [data-motion="paused"] .sprite-santa {
+    animation: none; /* back to the still pose, not frozen mid-wave */
+  }
+}
+@keyframes santa-wave {
+  0% {
+    background-position-x: 0;
+  }
+  68.2% {
+    background-position-x: calc(-64px * var(--s));
+  }
+  76.1% {
+    background-position-x: calc(-128px * var(--s));
+  }
+  84.1% {
+    background-position-x: calc(-192px * var(--s));
+  }
+  92% {
+    background-position-x: calc(-256px * var(--s));
+  }
+  100% {
+    background-position-x: 0;
+  }
+}
+
+/* ---------- FAQ accordions ---------- */
+
+.faq-item > summary {
+  list-style: none;
+}
+.faq-item > summary::-webkit-details-marker {
+  display: none;
+}
+/* A pixel plus that turns into a minus when open. */
+.faq-item > summary::before {
+  content: "";
+  flex: none;
+  width: 12px;
+  height: 12px;
+  background:
+    linear-gradient(var(--night-950), var(--night-950)) center / 12px 4px no-repeat,
+    linear-gradient(var(--night-950), var(--night-950)) center / 4px 12px no-repeat;
+}
+.faq-item[open] > summary::before {
+  background: linear-gradient(var(--night-950), var(--night-950)) center / 12px 4px no-repeat;
+}
+
+/* Map key: the same sprites at ×2, first frame only (no twinkle). */
+.map-key-sprite {
+  flex: none;
+  width: 32px;
+  height: 32px;
+  background: 0 0 / 64px 32px no-repeat;
+  image-rendering: pixelated;
+}
+.map-key-sprite[data-kind="free"] {
+  background-image: url("/sprites/free-plot.png");
+  background-size: 32px 32px;
+}
+.map-key-sprite[data-category="food"] {
+  background-image: url("/sprites/hut-food.png");
+}
+.map-key-sprite[data-category="drinks"] {
+  background-image: url("/sprites/hut-drinks.png");
+}
+.map-key-sprite[data-category="crafts"] {
+  background-image: url("/sprites/hut-crafts.png");
+}
+.map-key-sprite[data-category="gifts"] {
+  background-image: url("/sprites/hut-gifts.png");
 }

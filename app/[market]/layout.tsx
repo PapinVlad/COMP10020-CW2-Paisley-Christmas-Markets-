@@ -1,33 +1,43 @@
+import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { SiteFooter, SiteHeader, SiteMain } from "@/components/site-chrome";
-import { getDefaultMarketSlug, isValidMarketSlug } from "@/lib/markets/slug";
-import { marketFooterNav, marketNameFromSlug, marketNav, marketPaths, site } from "@/lib/site";
+import { MarketFooter } from "@/components/market-footer";
+import { SiteHeader, SiteMain } from "@/components/site-chrome";
+import { getMarketBySlug, listMarkets } from "@/lib/data";
+import { isValidMarketSlug } from "@/lib/markets/slug";
+import { marketNav, marketPaths } from "@/lib/site";
+import { themeStyle } from "@/lib/theme/market-theme";
 
-/**
- * Markets to prerender at build time. Other slugs render on first request.
- * Until market data exists this is just the default market; from Iteration 1
- * it lists every market from the data layer, and unknown slugs return 404.
- */
-export function generateStaticParams() {
-  return [{ market: getDefaultMarketSlug() }];
+/** Every market in the data layer is prerendered at build time. */
+export async function generateStaticParams() {
+  const markets = await listMarkets();
+  return markets.map((m) => ({ market: m.slug }));
+}
+
+export async function generateMetadata({ params }: LayoutProps<"/[market]">): Promise<Metadata> {
+  const { market: slug } = await params;
+  const market = isValidMarketSlug(slug) ? await getMarketBySlug(slug) : null;
+  if (!market) return {};
+  return {
+    title: { default: market.name, template: `%s · ${market.name}` },
+    description: market.description,
+  };
 }
 
 /** Layout for every public page of one market: /[market], /[market]/stalls, ... */
 export default async function MarketLayout({ children, params }: LayoutProps<"/[market]">) {
-  const { market } = await params;
-  if (!isValidMarketSlug(market)) notFound();
+  const { market: slug } = await params;
+  if (!isValidMarketSlug(slug)) notFound();
+  const market = await getMarketBySlug(slug);
+  if (!market) notFound();
 
-  const name = marketNameFromSlug(market);
+  const { nav, cta, account } = marketNav(slug);
 
   return (
-    <>
-      <SiteHeader brandHref={marketPaths(market).home} brandLabel={name} nav={marketNav(market)} />
+    // The market's own palette overrides the default tokens for everything inside.
+    <div className="flex flex-1 flex-col bg-snow-50" style={themeStyle(market.theme)}>
+      <SiteHeader brandHref={marketPaths(slug).home} brandLabel={market.name} nav={nav} cta={cta} account={account} />
       <SiteMain>{children}</SiteMain>
-      <SiteFooter nav={marketFooterNav(market)}>
-        <p>
-          Powered by {site.name} · proof of concept, all traders and people are fictional
-        </p>
-      </SiteFooter>
-    </>
+      <MarketFooter market={market} />
+    </div>
   );
 }

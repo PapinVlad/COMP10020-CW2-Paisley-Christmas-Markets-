@@ -1,11 +1,34 @@
 import type { Metadata } from "next";
-import { Geist } from "next/font/google";
+import { Atkinson_Hyperlegible, Jacquard_24, Pixelify_Sans } from "next/font/google";
 import { site } from "@/lib/site";
 import "./globals.css";
 
-// Readable body font (placeholder). The pixel heading font is chosen in Iteration 1.
-const bodyFont = Geist({
+// Three faces, each with one job. All are self-hosted at build time by next/font
+// (no requests to Google from visitors' browsers) and licensed under the SIL OFL.
+
+/** Display: pixel blackletter, like the painted signs over German market stalls. Large sizes only. */
+const displayFont = Jacquard_24({
+  variable: "--font-jacquard",
+  weight: "400",
+  subsets: ["latin"],
+});
+
+/** Headings, labels, buttons: a readable pixel sans. Regular weight only (see globals.css). */
+const pixelFont = Pixelify_Sans({
+  variable: "--font-pixelify",
+  weight: "400",
+  subsets: ["latin"],
+});
+
+/**
+ * Body text: designed for legibility (low vision, small screens, glare).
+ * The original Atkinson Hyperlegible rather than "Next": Next.js has its metrics,
+ * so it can build a size-matched fallback and the layout does not jump on load.
+ */
+const bodyFont = Atkinson_Hyperlegible({
   variable: "--font-body",
+  weight: ["400", "700"],
+  style: ["normal", "italic"],
   subsets: ["latin"],
 });
 
@@ -25,7 +48,10 @@ export const metadata: Metadata = {
  */
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en-GB" className={`${bodyFont.variable} h-full antialiased`}>
+    <html
+      lang="en-GB"
+      className={`${displayFont.variable} ${pixelFont.variable} ${bodyFont.variable} h-full antialiased`}
+    >
       <body className="flex min-h-full flex-col font-sans text-base">
         <a
           href="#main"

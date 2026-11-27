@@ -58,6 +58,12 @@ AGENTS.md
 skills-lock.json
 .impeccable/
 .mcp.json
+PRODUCT.md
+DESIGN.md
 
 # Project notes, plans and report material: kept local
 docs/
+
+# pixel-art build previews and Python caches (the 1x masters ship from public/sprites/)
+pixel-art/**/out/
+__pycache__/

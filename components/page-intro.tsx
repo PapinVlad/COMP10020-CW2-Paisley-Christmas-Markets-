@@ -9,7 +9,7 @@ type PageIntroProps = {
 export function PageIntro({ title, children }: PageIntroProps) {
   return (
     <header className="mb-6">
-      <h1 className="text-3xl font-bold tracking-tight sm:text-4xl">{title}</h1>
+      <h1 className="font-pixel text-3xl leading-tight text-balance sm:text-4xl">{title}</h1>
       {children ? (
         <div className="mt-3 max-w-prose text-lg text-ink-muted">{children}</div>
       ) : null}

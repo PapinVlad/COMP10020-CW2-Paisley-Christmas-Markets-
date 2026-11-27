@@ -1,17 +1,20 @@
 import Link from "next/link";
 import { Suspense, type ReactNode } from "react";
+import { Garland } from "@/components/garland";
 import { MainNav } from "@/components/main-nav";
-import { NavList } from "@/components/nav-list";
+import { MobileMenu } from "@/components/mobile-menu";
+import { NavList, type NavListProps } from "@/components/nav-list";
+import { ButtonLink } from "@/components/ui/button";
 import type { NavItem } from "@/lib/site";
 
 /**
  * Navigation whose links are in the static HTML shell straight away (fallback);
  * the "current page" highlight streams in once the URL is known.
  */
-export function Nav({ items, label }: { items: readonly NavItem[]; label: string }) {
+export function Nav(props: Omit<NavListProps, "pathname">) {
   return (
-    <Suspense fallback={<NavList items={items} label={label} pathname={null} />}>
-      <MainNav items={items} label={label} />
+    <Suspense fallback={<NavList {...props} pathname={null} />}>
+      <MainNav {...props} />
     </Suspense>
   );
 }
@@ -20,43 +23,83 @@ type SiteHeaderProps = {
   brandHref: string;
   brandLabel: string;
   nav: readonly NavItem[];
+  /** The one highlighted action, e.g. "For traders". */
+  cta?: NavItem;
+  /** Account link at the far end, e.g. "Sign in". */
+  account?: NavItem;
 };
 
-/** Header shared by market pages and platform pages. Mobile menu comes in Iteration 1. */
-export function SiteHeader({ brandHref, brandLabel, nav }: SiteHeaderProps) {
+/**
+ * Header on a night sky with a garland of string lights along its lower edge.
+ * From lg up the links sit in a row; below that they fold into a Menu button.
+ */
+export function SiteHeader({ brandHref, brandLabel, nav, cta, account }: SiteHeaderProps) {
+  const all = [...nav, ...(account ? [account] : [])];
   return (
-    <header className="bg-night text-snow">
-      <div className="mx-auto flex max-w-6xl flex-col gap-2 px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
-        <Link href={brandHref} className="inline-flex min-h-11 items-center text-xl font-bold">
-          {brandLabel}
+    <header className="on-night relative z-30 bg-night-800 text-snow-50">
+      <div className="mx-auto flex min-h-16 max-w-6xl items-center justify-between gap-4 px-4 py-2 lg:min-h-20">
+        <Link href={brandHref} className="inline-flex min-h-11 items-center gap-3">
+          <span aria-hidden="true" className="sprite-brand shrink-0" />
+          <span className="font-pixel text-lg leading-tight text-balance sm:text-xl">{brandLabel}</span>
         </Link>
-        <Nav items={nav} label="Main" />
+
+        <div className="hidden items-center gap-2 lg:flex">
+          <Nav items={nav} label="Main" />
+          {cta ? (
+            <ButtonLink href={cta.href} className="ml-2 text-base">
+              {cta.label}
+            </ButtonLink>
+          ) : null}
+          {account ? <Nav items={[account]} label="Account" /> : null}
+        </div>
+
+        <MobileMenu>
+          <div className="flex flex-col gap-4">
+            <Nav items={all} label="Main" orientation="column" />
+            {cta ? (
+              <div>
+                <ButtonLink href={cta.href}>{cta.label}</ButtonLink>
+              </div>
+            ) : null}
+          </div>
+        </MobileMenu>
       </div>
+      <Garland id="header-garland" className="absolute inset-x-0 -bottom-3" />
     </header>
   );
 }
 
-type SiteFooterProps = {
-  nav: readonly NavItem[];
-  children?: ReactNode;
-};
-
-export function SiteFooter({ nav, children }: SiteFooterProps) {
+/** The <main> landmark that the skip link jumps to. Full width: pages choose their own columns. */
+export function SiteMain({ children }: { children: ReactNode }) {
   return (
-    <footer className="bg-night text-snow">
-      <div className="mx-auto flex max-w-6xl flex-col gap-2 px-4 py-4 sm:flex-row sm:items-center sm:justify-between">
-        <div className="text-sm">{children}</div>
-        <Nav items={nav} label="Footer" />
+    <main id="main" className="flex w-full flex-1 flex-col">
+      {children}
+    </main>
+  );
+}
+
+/** The standard text column for ordinary pages. */
+export function Container({ children }: { children: ReactNode }) {
+  return <div className="mx-auto w-full max-w-6xl px-4 pt-12 pb-16">{children}</div>;
+}
+
+/** Footer shell: a dark-timber beam on top, columns inside, a closing line at the bottom. */
+export function SiteFooter({ children, closing }: { children: ReactNode; closing: ReactNode }) {
+  return (
+    <footer className="on-night border-t-8 border-wood-900 bg-night-800 text-snow-50">
+      <div className="mx-auto grid max-w-6xl gap-10 px-4 py-10 sm:grid-cols-2 lg:grid-cols-3">{children}</div>
+      <div className="border-t-2 border-night-600">
+        <p className="mx-auto max-w-6xl px-4 py-4 text-sm">{closing}</p>
       </div>
     </footer>
   );
 }
 
-/** The <main> landmark that the skip link jumps to. */
-export function SiteMain({ children }: { children: ReactNode }) {
+export function FooterColumn({ title, children }: { title: string; children: ReactNode }) {
   return (
-    <main id="main" className="mx-auto w-full max-w-6xl flex-1 px-4 py-8">
+    <section className="flex flex-col gap-3">
+      <h2 className="font-pixel text-lg text-gold-200">{title}</h2>
       {children}
-    </main>
+    </section>
   );
 }

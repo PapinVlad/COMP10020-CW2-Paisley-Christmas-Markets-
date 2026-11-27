@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { isActivePath, marketNameFromSlug, marketNav, marketPaths } from "@/lib/site";
+import { isActivePath, marketNav, marketPaths } from "@/lib/site";
 
 describe("isActivePath", () => {
   it("matches the root link only on the root", () => {
@@ -32,18 +32,15 @@ describe("marketPaths", () => {
 });
 
 describe("marketNav", () => {
-  it("links to the same market's pages and to the shared sign-in", () => {
-    const hrefs = marketNav("winter-lights").map((item) => item.href);
-    expect(hrefs).toContain("/winter-lights/faq");
-    expect(hrefs).toContain("/login");
-    expect(hrefs.filter((h) => h !== "/login").every((h) => h.startsWith("/winter-lights/"))).toBe(
-      true,
-    );
-  });
-});
-
-describe("marketNameFromSlug", () => {
-  it("turns a slug into a display name", () => {
-    expect(marketNameFromSlug("winter-lights")).toBe("Winter Lights");
+  it("links to the same market's pages, the trader page and the shared sign-in", () => {
+    const { nav, cta, account } = marketNav("winter-lights");
+    expect(nav.map((i) => i.href)).toEqual([
+      "/winter-lights/visit",
+      "/winter-lights/stalls",
+      "/winter-lights/events",
+      "/winter-lights/faq",
+    ]);
+    expect(cta).toEqual({ href: "/winter-lights/traders", label: "For traders" });
+    expect(account.href).toBe("/login");
   });
 });

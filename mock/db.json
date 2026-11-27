@@ -1,0 +1,180 @@
+{
+  "markets": [
+    {
+      "id": "mkt-paisley",
+      "slug": "paisley",
+      "name": "Paisley Christmas Markets",
+      "tagline": "A German-style Christmas market in the heart of Paisley",
+      "description": "Wooden huts, mulled wine and handmade gifts in County Square, under a canopy of string lights.",
+      "hero_title": "Paisley Christmas Markets",
+      "hero_subtitle": "Wooden huts, Glühwein and handmade gifts in County Square.",
+      "about": "For four weeks County Square turns into a little German Christmas town: timber huts with striped canopies, the smell of roasted almonds and Bratwurst, and carols from the bandstand.\n\nEvery stall is run by an independent trader, from Renfrewshire bakers to woodturners from the Black Forest. Come for a mug of Glühwein after work, or spend a Saturday finding gifts you will not see on the high street.",
+      "highlights": [
+        { "title": "Independent traders", "text": "Every hut is run by a small local or visiting business." },
+        { "title": "Free entry", "text": "No tickets. Families, dogs on leads and buggies welcome." }
+      ],
+      "venue_name": "County Square",
+      "address": "County Square, Paisley PA1 1BN",
+      "travel_info": "Paisley Gilmour Street station is next to the square, with trains from Glasgow Central every few minutes. Buses stop on Gilmour Street. The nearest car parks are in the town centre; parking is limited on weekend evenings.",
+      "accessibility_info": "The square is flat and paved, with step-free routes between all huts. Accessible toilets are next to the bandstand. Quieter hours are weekday afternoons before 4pm.",
+      "starts_on": "2026-11-28",
+      "ends_on": "2026-12-23",
+      "timezone": "Europe/London",
+      "opening_hours": {
+        "weekly": {
+          "mon": [{ "opens": "12:00", "closes": "20:00" }],
+          "tue": [{ "opens": "12:00", "closes": "20:00" }],
+          "wed": [{ "opens": "12:00", "closes": "20:00" }],
+          "thu": [{ "opens": "12:00", "closes": "21:00" }],
+          "fri": [{ "opens": "11:00", "closes": "21:00" }],
+          "sat": [{ "opens": "10:00", "closes": "21:00" }],
+          "sun": [{ "opens": "11:00", "closes": "18:00" }]
+        },
+        "exceptions": [
+          { "date": "2026-12-01", "hours": [], "note": "Closed for maintenance" },
+          { "date": "2026-12-05", "hours": [{ "opens": "10:00", "closes": "22:00" }], "note": "Late opening for the lights switch-on" },
+          { "date": "2026-12-23", "hours": [{ "opens": "10:00", "closes": "17:00" }], "note": "Last day, early close" }
+        ]
+      },
+      "theme": {
+        "palette": {},
+        "tileset": "classic",
+        "font": "jacquard"
+      },
+      "map_cols": 12,
+      "map_rows": 8
+    },
+    {
+      "id": "mkt-winter-lights",
+      "slug": "winter-lights",
+      "name": "Winter Lights Market",
+      "tagline": "A small night market under the northern lights",
+      "description": "Eight huts, lantern-lit paths and hot chocolate by the river.",
+      "hero_title": "Winter Lights Market",
+      "hero_subtitle": "Lanterns, hot chocolate and makers by the river.",
+      "about": "A small evening market on the riverside green, lit by lanterns and a canopy of icy-blue lights.\n\nThis is a demo market: it shows that the same platform serves a second client with its own content and colours, and no code changes.",
+      "highlights": [
+        { "title": "Evenings only", "text": "Opens at dusk, when the lanterns come on." },
+        { "title": "By the river", "text": "On the riverside green, five minutes from the station." }
+      ],
+      "venue_name": "Riverside Green",
+      "address": "Riverside Green, Northbridge NB1 2LT",
+      "travel_info": "Northbridge station is a five-minute walk along the river path. Cycle racks at both entrances.",
+      "accessibility_info": "Lantern-lit, level gravel paths. Step-free throughout; the gravel can be heavy going for some wheelchairs.",
+      "starts_on": "2026-12-04",
+      "ends_on": "2026-12-20",
+      "timezone": "Europe/London",
+      "opening_hours": {
+        "weekly": {
+          "mon": [],
+          "tue": [],
+          "wed": [{ "opens": "16:00", "closes": "21:00" }],
+          "thu": [{ "opens": "16:00", "closes": "21:00" }],
+          "fri": [{ "opens": "16:00", "closes": "22:00" }],
+          "sat": [{ "opens": "15:00", "closes": "22:00" }],
+          "sun": [{ "opens": "15:00", "closes": "20:00" }]
+        },
+        "exceptions": []
+      },
+      "theme": {
+        "palette": {
+          "night-950": "#0b1a22",
+          "night-800": "#123a48",
+          "night-600": "#1d6278",
+          "gold-500": "#8fe0da",
+          "gold-200": "#d8f7f3",
+          "wine-700": "#5a2a85",
+          "wine-500": "#8a4cc4"
+        },
+        "tileset": "classic",
+        "font": "jacquard"
+      },
+      "map_cols": 8,
+      "map_rows": 6
+    }
+  ],
+  "plots": [
+    { "id": "plt-p-a1", "market_id": "mkt-paisley", "code": "A1", "col": 1, "row": 2, "width": 1, "height": 1, "stall_type": "hut", "status": "occupied" },
+    { "id": "plt-p-a2", "market_id": "mkt-paisley", "code": "A2", "col": 2, "row": 2, "width": 1, "height": 1, "stall_type": "hut", "status": "occupied" },
+    { "id": "plt-p-a3", "market_id": "mkt-paisley", "code": "A3", "col": 3, "row": 2, "width": 1, "height": 1, "stall_type": "hut", "status": "free" },
+    { "id": "plt-p-a4", "market_id": "mkt-paisley", "code": "A4", "col": 4, "row": 2, "width": 1, "height": 1, "stall_type": "hut", "status": "occupied" },
+    { "id": "plt-p-a5", "market_id": "mkt-paisley", "code": "A5", "col": 7, "row": 2, "width": 1, "height": 1, "stall_type": "hut", "status": "occupied" },
+    { "id": "plt-p-a6", "market_id": "mkt-paisley", "code": "A6", "col": 8, "row": 2, "width": 1, "height": 1, "stall_type": "hut", "status": "occupied" },
+    { "id": "plt-p-a7", "market_id": "mkt-paisley", "code": "A7", "col": 9, "row": 2, "width": 1, "height": 1, "stall_type": "hut", "status": "occupied" },
+    { "id": "plt-p-a8", "market_id": "mkt-paisley", "code": "A8", "col": 10, "row": 2, "width": 1, "height": 1, "stall_type": "hut", "status": "free" },
+    { "id": "plt-p-b1", "market_id": "mkt-paisley", "code": "B1", "col": 1, "row": 4, "width": 1, "height": 1, "stall_type": "hut", "status": "occupied" },
+    { "id": "plt-p-b2", "market_id": "mkt-paisley", "code": "B2", "col": 2, "row": 4, "width": 1, "height": 1, "stall_type": "hut", "status": "free" },
+    { "id": "plt-p-b3", "market_id": "mkt-paisley", "code": "B3", "col": 3, "row": 4, "width": 1, "height": 1, "stall_type": "hut", "status": "free" },
+    { "id": "plt-p-b4", "market_id": "mkt-paisley", "code": "B4", "col": 4, "row": 4, "width": 1, "height": 1, "stall_type": "hut", "status": "occupied" },
+    { "id": "plt-p-b5", "market_id": "mkt-paisley", "code": "B5", "col": 7, "row": 4, "width": 1, "height": 1, "stall_type": "hut", "status": "occupied" },
+    { "id": "plt-p-b6", "market_id": "mkt-paisley", "code": "B6", "col": 8, "row": 4, "width": 1, "height": 1, "stall_type": "hut", "status": "unavailable" },
+    { "id": "plt-p-b7", "market_id": "mkt-paisley", "code": "B7", "col": 9, "row": 4, "width": 1, "height": 1, "stall_type": "hut", "status": "free" },
+    { "id": "plt-p-b8", "market_id": "mkt-paisley", "code": "B8", "col": 10, "row": 4, "width": 1, "height": 1, "stall_type": "hut", "status": "occupied" },
+    { "id": "plt-p-c1", "market_id": "mkt-paisley", "code": "C1", "col": 1, "row": 6, "width": 1, "height": 1, "stall_type": "hut", "status": "free" },
+    { "id": "plt-p-c2", "market_id": "mkt-paisley", "code": "C2", "col": 2, "row": 6, "width": 1, "height": 1, "stall_type": "hut", "status": "occupied" },
+    { "id": "plt-p-c3", "market_id": "mkt-paisley", "code": "C3", "col": 3, "row": 6, "width": 1, "height": 1, "stall_type": "hut", "status": "occupied" },
+    { "id": "plt-p-c4", "market_id": "mkt-paisley", "code": "C4", "col": 4, "row": 6, "width": 1, "height": 1, "stall_type": "hut", "status": "free" },
+    { "id": "plt-p-c5", "market_id": "mkt-paisley", "code": "C5", "col": 7, "row": 6, "width": 1, "height": 1, "stall_type": "hut", "status": "occupied" },
+    { "id": "plt-p-c6", "market_id": "mkt-paisley", "code": "C6", "col": 8, "row": 6, "width": 1, "height": 1, "stall_type": "hut", "status": "free" },
+    { "id": "plt-p-c7", "market_id": "mkt-paisley", "code": "C7", "col": 9, "row": 6, "width": 1, "height": 1, "stall_type": "hut", "status": "occupied" },
+    { "id": "plt-p-c8", "market_id": "mkt-paisley", "code": "C8", "col": 10, "row": 6, "width": 1, "height": 1, "stall_type": "hut", "status": "free" },
+
+    { "id": "plt-w-a1", "market_id": "mkt-winter-lights", "code": "A1", "col": 1, "row": 1, "width": 1, "height": 1, "stall_type": "hut", "status": "occupied" },
+    { "id": "plt-w-a2", "market_id": "mkt-winter-lights", "code": "A2", "col": 2, "row": 1, "width": 1, "height": 1, "stall_type": "hut", "status": "occupied" },
+    { "id": "plt-w-a3", "market_id": "mkt-winter-lights", "code": "A3", "col": 5, "row": 1, "width": 1, "height": 1, "stall_type": "hut", "status": "free" },
+    { "id": "plt-w-a4", "market_id": "mkt-winter-lights", "code": "A4", "col": 6, "row": 1, "width": 1, "height": 1, "stall_type": "hut", "status": "occupied" },
+    { "id": "plt-w-b1", "market_id": "mkt-winter-lights", "code": "B1", "col": 1, "row": 4, "width": 1, "height": 1, "stall_type": "hut", "status": "occupied" },
+    { "id": "plt-w-b2", "market_id": "mkt-winter-lights", "code": "B2", "col": 2, "row": 4, "width": 1, "height": 1, "stall_type": "hut", "status": "free" },
+    { "id": "plt-w-b3", "market_id": "mkt-winter-lights", "code": "B3", "col": 5, "row": 4, "width": 1, "height": 1, "stall_type": "hut", "status": "occupied" },
+    { "id": "plt-w-b4", "market_id": "mkt-winter-lights", "code": "B4", "col": 6, "row": 4, "width": 1, "height": 1, "stall_type": "hut", "status": "free" }
+  ],
+  "stalls": [
+    { "id": "stl-p-01", "market_id": "mkt-paisley", "plot_id": "plt-p-a1", "trader_id": null, "slug": "hans-gluehwein-huette", "name": "Hans’s Glühwein Hütte", "category": "drinks", "description": "Mulled wine to an old Franconian recipe, served in the market’s own mugs.", "products": ["Glühwein", "Kinderpunsch", "Feuerzangenbowle"], "image_path": null },
+    { "id": "stl-p-02", "market_id": "mkt-paisley", "plot_id": "plt-p-a2", "trader_id": null, "slug": "bratwurst-brothers", "name": "Bratwurst Brothers", "category": "food", "description": "Thüringer Bratwurst and Currywurst off the charcoal grill, with crusty rolls.", "products": ["Thüringer Bratwurst", "Currywurst", "Pommes"], "image_path": null },
+    { "id": "stl-p-03", "market_id": "mkt-paisley", "plot_id": "plt-p-a4", "trader_id": null, "slug": "the-pretzel-oven", "name": "The Pretzel Oven", "category": "food", "description": "Pretzels baked in the hut all day, salted, buttered or filled.", "products": ["Laugenbrezel", "Butterbrezel", "Pretzel bites"], "image_path": null },
+    { "id": "stl-p-04", "market_id": "mkt-paisley", "plot_id": "plt-p-a5", "trader_id": null, "slug": "morags-turned-wood", "name": "Morag’s Turned Wood", "category": "crafts", "description": "Hand-turned bowls, spinning tops and tree ornaments made from Scottish beech.", "products": ["Bowls", "Spinning tops", "Ornaments"], "image_path": null },
+    { "id": "stl-p-05", "market_id": "mkt-paisley", "plot_id": "plt-p-a6", "trader_id": null, "slug": "lebkuchen-house", "name": "Lebkuchen House", "category": "food", "description": "Nuremberg-style gingerbread hearts, iced to order with your own message.", "products": ["Lebkuchen hearts", "Elisenlebkuchen", "Spiced biscuits"], "image_path": null },
+    { "id": "stl-p-06", "market_id": "mkt-paisley", "plot_id": "plt-p-a7", "trader_id": null, "slug": "the-candle-workshop", "name": "The Candle Workshop", "category": "crafts", "description": "Beeswax candles rolled and dipped in front of you, scented with fir and orange.", "products": ["Beeswax candles", "Tea lights", "Candle-making kits"], "image_path": null },
+    { "id": "stl-p-07", "market_id": "mkt-paisley", "plot_id": "plt-p-b1", "trader_id": null, "slug": "heisse-schokolade", "name": "Heiße Schokolade", "category": "drinks", "description": "Thick hot chocolate with cream, and a dairy-free oat version.", "products": ["Hot chocolate", "Oat hot chocolate", "Marshmallows"], "image_path": null },
+    { "id": "stl-p-08", "market_id": "mkt-paisley", "plot_id": "plt-p-b4", "trader_id": null, "slug": "paper-star-studio", "name": "Paper Star Studio", "category": "gifts", "description": "Folded paper stars and Moravian lanterns that pack flat for the journey home.", "products": ["Paper stars", "Lanterns", "Gift tags"], "image_path": null },
+    { "id": "stl-p-09", "market_id": "mkt-paisley", "plot_id": "plt-p-b5", "trader_id": null, "slug": "roasted-almonds", "name": "Gebrannte Mandeln", "category": "food", "description": "Almonds roasted in sugar and cinnamon in a copper pan, sold warm in paper cones.", "products": ["Roasted almonds", "Cashews", "Chestnuts"], "image_path": null },
+    { "id": "stl-p-10", "market_id": "mkt-paisley", "plot_id": "plt-p-b8", "trader_id": null, "slug": "nutcracker-corner", "name": "Nutcracker Corner", "category": "gifts", "description": "Painted wooden nutcrackers, smokers and pyramids in the Erzgebirge tradition.", "products": ["Nutcrackers", "Incense smokers", "Christmas pyramids"], "image_path": null },
+    { "id": "stl-p-11", "market_id": "mkt-paisley", "plot_id": "plt-p-c2", "trader_id": null, "slug": "highland-wool", "name": "Highland Wool", "category": "crafts", "description": "Hats, mittens and scarves knitted from undyed Shetland wool.", "products": ["Bobble hats", "Mittens", "Scarves"], "image_path": null },
+    { "id": "stl-p-12", "market_id": "mkt-paisley", "plot_id": "plt-p-c3", "trader_id": null, "slug": "apfelpunsch", "name": "Apfelpunsch", "category": "drinks", "description": "Hot spiced apple punch, with or without a dash of rum.", "products": ["Apple punch", "Hot cider", "Spiced juice"], "image_path": null },
+    { "id": "stl-p-13", "market_id": "mkt-paisley", "plot_id": "plt-p-c5", "trader_id": null, "slug": "glass-baubles", "name": "Glass Baubles", "category": "gifts", "description": "Mouth-blown glass baubles, hand-painted and wrapped in tissue to travel.", "products": ["Baubles", "Glass birds", "Tree toppers"], "image_path": null },
+    { "id": "stl-p-14", "market_id": "mkt-paisley", "plot_id": "plt-p-c7", "trader_id": null, "slug": "stollen-and-co", "name": "Stollen & Co", "category": "food", "description": "Dresden-style Stollen by the slice or the loaf, plus marzipan and spiced cake.", "products": ["Stollen", "Marzipan", "Spiced cake"], "image_path": null },
+
+    { "id": "stl-w-01", "market_id": "mkt-winter-lights", "plot_id": "plt-w-a1", "trader_id": null, "slug": "lantern-makers", "name": "The Lantern Makers", "category": "crafts", "description": "Paper and tin lanterns, lit and hung along the river path.", "products": ["Paper lanterns", "Tin lanterns", "Candles"], "image_path": null },
+    { "id": "stl-w-02", "market_id": "mkt-winter-lights", "plot_id": "plt-w-a2", "trader_id": null, "slug": "river-cocoa", "name": "River Cocoa", "category": "drinks", "description": "Hot chocolate made with melted bars, poured thick.", "products": ["Hot chocolate", "Chai", "Oat milk"], "image_path": null },
+    { "id": "stl-w-03", "market_id": "mkt-winter-lights", "plot_id": "plt-w-a4", "trader_id": null, "slug": "toasted-crumpets", "name": "Toasted Crumpets", "category": "food", "description": "Crumpets toasted over coals with butter, honey or cheese.", "products": ["Crumpets", "Toasties", "Soup"], "image_path": null },
+    { "id": "stl-w-04", "market_id": "mkt-winter-lights", "plot_id": "plt-w-b1", "trader_id": null, "slug": "aurora-prints", "name": "Aurora Prints", "category": "gifts", "description": "Lino prints and cards of the river at night.", "products": ["Prints", "Cards", "Calendars"], "image_path": null },
+    { "id": "stl-w-05", "market_id": "mkt-winter-lights", "plot_id": "plt-w-b3", "trader_id": null, "slug": "felt-and-fleece", "name": "Felt & Fleece", "category": "crafts", "description": "Needle-felted animals and fleece-lined slippers.", "products": ["Felt animals", "Slippers", "Ornaments"], "image_path": null }
+  ],
+  "faqs": [
+    { "id": "faq-p-01", "market_id": "mkt-paisley", "audience": "visitor", "question": "When is the market open?", "answer": "From 28 November to 23 December. Weekdays from noon, weekends from 10 or 11am. See the Visit page for each day’s hours and any changes.", "sort_order": 1, "featured": true },
+    { "id": "faq-p-02", "market_id": "mkt-paisley", "audience": "visitor", "question": "Is it free to get in?", "answer": "Yes. There are no tickets; you only pay for what you buy at the stalls.", "sort_order": 2, "featured": true },
+    { "id": "faq-p-03", "market_id": "mkt-paisley", "audience": "visitor", "question": "Can I pay by card?", "answer": "Most traders take card and phone payments. A few smaller huts are cash only, so it is worth carrying a little cash.", "sort_order": 3, "featured": true },
+    { "id": "faq-p-04", "market_id": "mkt-paisley", "audience": "visitor", "question": "Is the market accessible?", "answer": "The square is flat and paved, with step-free routes between all huts and accessible toilets by the bandstand. Weekday afternoons are quieter.", "sort_order": 4, "featured": true },
+    { "id": "faq-p-05", "market_id": "mkt-paisley", "audience": "visitor", "question": "Can I bring my dog?", "answer": "Dogs on short leads are welcome. Please keep them away from the food huts’ counters.", "sort_order": 5, "featured": false },
+    { "id": "faq-p-06", "market_id": "mkt-paisley", "audience": "visitor", "question": "Do I keep the Glühwein mug?", "answer": "Drinks come in the market’s own mugs with a small deposit. Return the mug to any drinks hut for the deposit back, or keep it as a souvenir.", "sort_order": 6, "featured": true },
+    { "id": "faq-p-07", "market_id": "mkt-paisley", "audience": "visitor", "question": "Are there vegetarian and vegan options?", "answer": "Yes: vegetarian sausages, pretzels, roasted nuts and oat hot chocolate. Each stall lists what it sells on the Stalls page.", "sort_order": 7, "featured": false },
+    { "id": "faq-p-08", "market_id": "mkt-paisley", "audience": "visitor", "question": "When can we meet Santa?", "answer": "Santa visits his hut at the top of the square on Saturdays and Sundays from 1pm to 4pm. See What’s on for the full programme.", "sort_order": 8, "featured": false },
+    { "id": "faq-p-09", "market_id": "mkt-paisley", "audience": "trader", "question": "How do I apply for a plot?", "answer": "Pick a free plot on the map, sign in or create an account, and fill in the short application form. You can track its status on your account page.", "sort_order": 1, "featured": false },
+    { "id": "faq-p-10", "market_id": "mkt-paisley", "audience": "trader", "question": "What does a hut include?", "answer": "A lockable timber hut about 3 by 2 metres with a counter, lighting and a power socket. You bring your own stock and fittings.", "sort_order": 2, "featured": false },
+    { "id": "faq-p-11", "market_id": "mkt-paisley", "audience": "trader", "question": "Do I have to trade every day?", "answer": "Yes. Huts are let for the whole season and must be open during the market’s opening hours.", "sort_order": 3, "featured": false },
+    { "id": "faq-p-12", "market_id": "mkt-paisley", "audience": "trader", "question": "When will I hear back?", "answer": "The organisers review applications every week. You will see the decision on your account page, with a note if your application is declined.", "sort_order": 4, "featured": false },
+    { "id": "faq-p-13", "market_id": "mkt-paisley", "audience": "trader", "question": "Can I withdraw an application?", "answer": "Yes, at any time while it is still pending, from your account page.", "sort_order": 5, "featured": false },
+
+    { "id": "faq-w-01", "market_id": "mkt-winter-lights", "audience": "visitor", "question": "Why does it only open in the evening?", "answer": "The market is all about the lanterns, so it opens at dusk when they come on.", "sort_order": 1, "featured": true },
+    { "id": "faq-w-02", "market_id": "mkt-winter-lights", "audience": "visitor", "question": "Is it free?", "answer": "Yes, entry is free.", "sort_order": 2, "featured": true },
+    { "id": "faq-w-03", "market_id": "mkt-winter-lights", "audience": "visitor", "question": "Is the path suitable for wheelchairs?", "answer": "The paths are level and step-free, but they are gravel, which can be heavy going for some wheelchairs.", "sort_order": 3, "featured": true },
+    { "id": "faq-w-04", "market_id": "mkt-winter-lights", "audience": "trader", "question": "How do I apply?", "answer": "Choose a free plot on the map and fill in the application form.", "sort_order": 1, "featured": false }
+  ],
+  "events": [
+    { "id": "evt-p-01", "market_id": "mkt-paisley", "title": "Lights switch-on", "description": "The canopy of lights over the square is switched on, with a brass band and a countdown.", "starts_at": "2026-12-05T17:00:00Z", "ends_at": "2026-12-05T18:00:00Z", "location_note": "Bandstand" },
+    { "id": "evt-p-02", "market_id": "mkt-paisley", "title": "Santa’s visits", "description": "Santa sits in his hut at the top of the square; little visitors get a gingerbread star.", "starts_at": "2026-12-06T13:00:00Z", "ends_at": "2026-12-06T16:00:00Z", "location_note": "Santa’s hut, top of the square" },
+    { "id": "evt-p-03", "market_id": "mkt-paisley", "title": "Carols by candlelight", "description": "A community choir sings carols in English and German.", "starts_at": "2026-12-12T18:00:00Z", "ends_at": "2026-12-12T19:00:00Z", "location_note": "Bandstand" },
+    { "id": "evt-p-04", "market_id": "mkt-paisley", "title": "Candle-dipping workshop", "description": "Dip your own beeswax candle; about 20 minutes, all ages.", "starts_at": "2026-12-13T14:00:00Z", "ends_at": "2026-12-13T16:00:00Z", "location_note": "The Candle Workshop, hut A7" },
+    { "id": "evt-w-01", "market_id": "mkt-winter-lights", "title": "Lantern parade", "description": "Bring a lantern and walk the river path.", "starts_at": "2026-12-11T17:30:00Z", "ends_at": "2026-12-11T18:30:00Z", "location_note": "River path" }
+  ]
+}

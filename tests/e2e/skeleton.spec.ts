@@ -60,6 +60,9 @@ test("a request for / gets a temporary (307) redirect", async ({ request }) => {
 
 test("market pages link within their own market", async ({ page }) => {
   await page.goto(`/${otherMarket}`);
+  // On narrow screens the links are behind the Menu button.
+  const menu = page.getByRole("button", { name: "Menu" });
+  if (await menu.isVisible()) await menu.click();
   const mainNav = page.getByRole("navigation", { name: "Main" });
   await expect(mainNav.getByRole("link", { name: "FAQ" })).toHaveAttribute(
     "href",
@@ -87,20 +90,7 @@ test("an invalid market slug shows the not-found page and is not indexed", async
   await expect(page.locator('meta[name="robots"][content*="noindex"]').first()).toBeAttached();
 });
 
-test("header navigation moves between pages and marks the current one", async ({ page }) => {
-  await page.goto(`/${market}`);
-  const mainNav = page.getByRole("navigation", { name: "Main" });
-
-  await mainNav.getByRole("link", { name: "Stalls" }).click();
-  await expect(page).toHaveURL(new RegExp(`/${market}/stalls$`));
-  await expect(page.getByRole("heading", { level: 1, name: "Stalls" })).toBeVisible();
-  await expect(mainNav.getByRole("link", { name: "Stalls" })).toHaveAttribute("aria-current", "page");
-  await expect(mainNav.getByRole("link", { name: "Visit" })).not.toHaveAttribute("aria-current");
-
-  await mainNav.getByRole("link", { name: "Sign in" }).click();
-  await expect(page).toHaveURL(/\/login$/);
-  await expect(page.getByRole("heading", { level: 1, name: "Sign in" })).toBeVisible();
-});
+// Header navigation (desktop row and mobile menu) is tested in header.spec.ts.
 
 test("keyboard users can skip straight to the content", async ({ page }) => {
   await page.goto(`/${market}/visit`);

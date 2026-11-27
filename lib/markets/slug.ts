@@ -13,6 +13,7 @@ export const RESERVED_SLUGS = [
   "auth",
   "login",
   "privacy",
+  "styleguide",
   "trader",
 ] as const;
 

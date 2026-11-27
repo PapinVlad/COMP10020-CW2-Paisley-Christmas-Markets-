@@ -1,0 +1,274 @@
+"use client";
+
+import Link from "next/link";
+import { useMemo, useRef, useState } from "react";
+import { ButtonLink } from "@/components/ui/button";
+import type { PlotWithStall } from "@/lib/data/types";
+import { layoutMap } from "@/lib/map/layout";
+import { marketPaths } from "@/lib/site";
+import { categoryStyle } from "@/lib/theme/categories";
+
+type MarketMapProps = {
+  marketSlug: string;
+  cols: number;
+  rows: number;
+  plots: PlotWithStall[];
+};
+
+/** Accessible name of a plot button, e.g. "Plot A1: drinks, Hans’s Glühwein Hütte". */
+export function plotLabel(plot: PlotWithStall): string {
+  if (plot.stall) return `Plot ${plot.code}: ${categoryStyle[plot.stall.category].label.toLowerCase()}, ${plot.stall.name}`;
+  if (plot.status === "free") return `Plot ${plot.code}: free, available to traders`;
+  return `Plot ${plot.code}: not available`;
+}
+
+/**
+ * The interactive pixel map. Stalls are real <button>s in a CSS grid, so the
+ * map works by keyboard and screen reader; a list view shows the same plots.
+ * Trees, ground and twinkling lights are decoration (aria-hidden).
+ */
+export function MarketMap({ marketSlug, cols, rows, plots }: MarketMapProps) {
+  const [view, setView] = useState<"map" | "list">("map");
+  const [selected, setSelected] = useState<PlotWithStall | null>(null);
+  const dialogRef = useRef<HTMLDialogElement>(null);
+  const grid = useMemo(() => layoutMap({ cols, rows }, plots), [cols, rows, plots]);
+  const paths = marketPaths(marketSlug);
+
+  const open = (plot: PlotWithStall) => {
+    setSelected(plot);
+    dialogRef.current?.showModal();
+  };
+
+  const occupied = plots.filter((p) => p.stall);
+  const free = plots.filter((p) => p.status === "free");
+
+  return (
+    <div className="flex flex-col gap-6">
+      <div role="group" aria-label="View the market as" className="flex flex-wrap items-center gap-2">
+        {(["map", "list"] as const).map((v) => (
+          <button
+            key={v}
+            type="button"
+            aria-pressed={view === v}
+            onClick={() => setView(v)}
+            className={`btn ${view === v ? "" : "btn-plank"} text-base`}
+          >
+            {v === "map" ? "Map" : "List"}
+          </button>
+        ))}
+        <p className="text-base text-wood-700">
+          {occupied.length} stalls · {free.length} free plots
+        </p>
+      </div>
+
+      {view === "map" ? (
+        <p className="-mt-3 text-base text-wood-700 sm:hidden">
+          Swipe sideways to see the whole market, or switch to the list.
+        </p>
+      ) : null}
+
+      {view === "map" ? (
+        <div className="flex flex-col gap-8 lg:flex-row lg:items-start">
+        <div
+          className="market-map min-w-0 overflow-x-auto pb-2"
+          role="region"
+          aria-label="Market map. Each hut is a button; free plots can be claimed by traders."
+          style={{ ["--cols" as string]: cols, ["--rows" as string]: rows }}
+        >
+          <div className="relative w-max">
+            {/* Ground */}
+            <div className="map-grid" aria-hidden="true">
+              {grid.flat().map((cell) => (
+                <div key={`${cell.col},${cell.row}`} className="map-ground" data-ground={cell.ground} />
+              ))}
+            </div>
+            {/* Trees and plots, drawn back to front so lower rows overlap upper ones */}
+            <div className="map-grid absolute inset-0">
+              {grid.flat().filter((c) => c.tree).map((cell) => (
+                <div
+                  key={`tree-${cell.col},${cell.row}`}
+                  aria-hidden="true"
+                  className="map-tree"
+                  style={{ gridColumn: cell.col + 1, gridRow: cell.row + 1, zIndex: cell.row * 2 }}
+                />
+              ))}
+              {plots.map((plot) =>
+                plot.status === "unavailable" ? (
+                    <span
+                      key={plot.id}
+                      role="img"
+                      aria-label={plotLabel(plot)}
+                      className="map-plot"
+                      data-kind="unavailable"
+                      style={{
+                        gridColumn: `${plot.col + 1} / span ${plot.width}`,
+                        gridRow: `${plot.row + 1} / span ${plot.height}`,
+                        zIndex: plot.row * 2 + 1,
+                      }}
+                    />
+                  ) : (
+                    <button
+                      key={plot.id}
+                      type="button"
+                      aria-label={plotLabel(plot)}
+                      aria-haspopup="dialog"
+                      onClick={() => open(plot)}
+                      className="map-plot"
+                      data-kind={plot.stall ? "stall" : "free"}
+                      data-category={plot.stall?.category}
+                      style={{
+                        gridColumn: `${plot.col + 1} / span ${plot.width}`,
+                        gridRow: `${plot.row + 1} / span ${plot.height}`,
+                        zIndex: plot.row * 2 + 1,
+                      }}
+                    />
+                  ),
+              )}
+            </div>
+          </div>
+        </div>
+        <MapKey />
+        </div>
+      ) : (
+        <PlotList plots={plots} marketSlug={marketSlug} />
+      )}
+
+      <dialog
+        ref={dialogRef}
+        aria-labelledby="plot-dialog-title"
+        onClose={() => setSelected(null)}
+        className="plot-dialog px-frame m-auto w-[min(32rem,calc(100vw-2rem))] bg-snow-50 p-0 text-night-950"
+      >
+        {selected ? (
+          <div className="flex flex-col gap-4 p-6">
+            {selected.stall ? (
+              <>
+                <div
+                  aria-hidden="true"
+                  className="canopy-stripes -mx-6 -mt-6 h-3"
+                  style={{ ["--stripe" as string]: `var(--${categoryStyle[selected.stall.category].roof})` }}
+                />
+                <h2 id="plot-dialog-title" className="font-pixel text-2xl leading-tight">
+                  {selected.stall.name}
+                </h2>
+                <p className="flex flex-wrap items-center gap-2 text-base">
+                  <CategoryChip category={selected.stall.category} />
+                  <span className="text-wood-700">Plot {selected.code}</span>
+                </p>
+                <p>{selected.stall.description}</p>
+                <div>
+                  <h3 className="font-pixel text-base">On the counter</h3>
+                  <ul className="mt-1 flex flex-wrap gap-x-4 gap-y-1">
+                    {selected.stall.products.map((p) => (
+                      <li key={p} className="flex items-center gap-2">
+                        <span aria-hidden="true" className="inline-block size-2 bg-gold-500" />
+                        {p}
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+                <div className="flex flex-wrap gap-3">
+                  <ButtonLink href={paths.stall(selected.stall.slug)} variant="plank">
+                    Stall page
+                  </ButtonLink>
+                  <CloseButton onClose={() => dialogRef.current?.close()} />
+                </div>
+              </>
+            ) : (
+              <>
+                <h2 id="plot-dialog-title" className="font-pixel text-2xl leading-tight">
+                  Plot {selected.code} is free
+                </h2>
+                <p>Not taken yet. Are you a trader? Claim this spot for the season.</p>
+                <div className="flex flex-wrap gap-3">
+                  <ButtonLink href={paths.apply(selected.code)}>Claim plot {selected.code}</ButtonLink>
+                  <CloseButton onClose={() => dialogRef.current?.close()} />
+                </div>
+              </>
+            )}
+          </div>
+        ) : null}
+      </dialog>
+    </div>
+  );
+}
+
+/** What the map's pictures mean. The category is always named, never shown by colour alone. */
+function MapKey() {
+  const categories = Object.entries(categoryStyle) as [keyof typeof categoryStyle, (typeof categoryStyle)[keyof typeof categoryStyle]][];
+  return (
+    <div className="flex flex-col gap-3">
+      <h3 className="font-pixel text-xl">Map key</h3>
+      <ul className="grid grid-cols-2 gap-x-6 gap-y-3 sm:grid-cols-3 lg:grid-cols-1">
+        {categories.map(([key, style]) => (
+          <li key={key} className="flex items-center gap-3">
+            <span aria-hidden="true" className="map-key-sprite" data-category={key} />
+            {style.label}
+          </li>
+        ))}
+        <li className="flex items-center gap-3">
+          <span aria-hidden="true" className="map-key-sprite" data-kind="free" />
+          Free plot
+        </li>
+        <li className="flex items-center gap-3">
+          <span aria-hidden="true" className="map-key-sprite opacity-45" data-kind="free" />
+          Not available
+        </li>
+      </ul>
+    </div>
+  );
+}
+
+function CloseButton({ onClose }: { onClose: () => void }) {
+  return (
+    <button type="button" onClick={onClose} className="btn btn-plank">
+      Close
+    </button>
+  );
+}
+
+export function CategoryChip({ category }: { category: keyof typeof categoryStyle }) {
+  const style = categoryStyle[category];
+  return (
+    <span
+      className="px-frame inline-block px-2 py-0.5 font-pixel text-sm text-snow-50"
+      style={{ background: `var(--${style.chip})`, ["--frame" as string]: `var(--${style.chip})`, ["--fw" as string]: "2px" }}
+    >
+      {style.label}
+    </span>
+  );
+}
+
+/** The same plots as a list: the accessible mirror of the map. */
+function PlotList({ plots, marketSlug }: { plots: PlotWithStall[]; marketSlug: string }) {
+  const paths = marketPaths(marketSlug);
+  return (
+    <ul className="grid gap-x-8 gap-y-4 sm:grid-cols-2" aria-label="Plots">
+      {plots.map((plot) => (
+        <li key={plot.id} className="flex items-start gap-3 border-b-2 border-snow-200 pb-4">
+          <span className="w-10 shrink-0 font-pixel text-lg text-wood-700">{plot.code}</span>
+          {plot.stall ? (
+            <div className="flex flex-col gap-1">
+              <Link href={paths.stall(plot.stall.slug)} className="font-pixel text-lg underline underline-offset-4">
+                {plot.stall.name}
+              </Link>
+              <span className="flex flex-wrap items-center gap-2 text-base">
+                <CategoryChip category={plot.stall.category} />
+                <span className="text-wood-700">{plot.stall.products.join(", ")}</span>
+              </span>
+            </div>
+          ) : plot.status === "free" ? (
+            <div className="flex flex-col gap-1">
+              <span className="font-pixel text-lg">Free plot</span>
+              <Link href={paths.apply(plot.code)} className="text-base underline underline-offset-4">
+                Claim plot {plot.code}
+              </Link>
+            </div>
+          ) : (
+            <span className="text-wood-700">Not available this season</span>
+          )}
+        </li>
+      ))}
+    </ul>
+  );
+}

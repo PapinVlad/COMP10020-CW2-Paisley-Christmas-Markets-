@@ -32,6 +32,14 @@ export type Market = {
   openingHours: OpeningHours;
   theme: MarketTheme;
   map: { cols: number; rows: number };
+  traderInfo: TraderInfo;
+};
+
+export type TraderInfo = {
+  intro: string;
+  reasons: { title: string; text: string }[];
+  plotTypes: { name: string; size: string; fee: string; includes: string[] }[];
+  rules: string[];
 };
 
 export type Plot = {
@@ -102,6 +110,12 @@ export function toMarket(r: MarketRow): Market {
     openingHours: r.opening_hours,
     theme: r.theme,
     map: { cols: r.map_cols, rows: r.map_rows },
+    traderInfo: {
+      intro: r.trader_info.intro,
+      reasons: r.trader_info.reasons,
+      plotTypes: r.trader_info.plot_types,
+      rules: r.trader_info.rules,
+    },
   };
 }
 

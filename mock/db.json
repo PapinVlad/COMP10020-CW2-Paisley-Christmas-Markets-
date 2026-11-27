@@ -42,7 +42,26 @@
         "font": "jacquard"
       },
       "map_cols": 12,
-      "map_rows": 8
+      "map_rows": 8,
+      "trader_info": {
+        "intro": "County Square has been home to a Christmas market since the town’s first lights switch-on. We let every hut to a small independent business for the whole season, and we look for traders who make, bake or brew what they sell.",
+        "reasons": [
+          {"title": "Steady footfall", "text": "The square sits between Gilmour Street station and the High Street, so shoppers and commuters pass the huts every day of the season."},
+          {"title": "Late evenings", "text": "Thursday to Saturday the market stays open until 9pm, when the lights draw the biggest crowds."},
+          {"title": "Help on site", "text": "An organiser is on the square every opening day for deliveries, power and anything that goes wrong."}
+        ],
+        "plot_types": [
+          {"name": "Standard hut", "size": "3 × 2 m", "fee": "£1,450 for the season", "includes": ["Lockable timber hut with a counter", "Lighting and one power socket", "Listing on the market map and website"]},
+          {"name": "Food and drink hut", "size": "3 × 2 m", "fee": "£1,850 for the season", "includes": ["Everything in a standard hut", "A second 16 A socket for cooking", "Hand-wash sink and waste water collection"]}
+        ],
+        "rules": [
+          "Huts are let for the whole season and must be open during the market’s opening hours.",
+          "Everything you sell must be made, baked or brewed by you, or come from a small independent supplier.",
+          "Food and drink traders need a current food hygiene registration and public liability insurance of at least £5 million.",
+          "No amplified music, generators or open flames in or around the huts.",
+          "Stock arrives before 10am or after closing; vehicles may not stay on the square."
+        ]
+      }
     },
     {
       "id": "mkt-winter-lights",
@@ -90,7 +109,22 @@
         "font": "jacquard"
       },
       "map_cols": 8,
-      "map_rows": 6
+      "map_rows": 6,
+      "trader_info": {
+        "intro": "Winter Lights is a short evening market on Riverside Green. Stalls are small and lantern-lit, and we keep the number low so every trader gets a good share of the visitors.",
+        "reasons": [
+          {"title": "Evening crowds", "text": "The market opens at dusk, when the lantern trail brings families and couples down to the river."},
+          {"title": "A short season", "text": "Seventeen evenings in December: a good fit for makers who cannot leave their workshop for a month."}
+        ],
+        "plot_types": [
+          {"name": "Lantern stall", "size": "2 × 2 m", "fee": "£380 for the season", "includes": ["Covered stall with a trestle counter", "Festoon lighting and one power socket"]}
+        ],
+        "rules": [
+          "Stalls open every market evening from dusk until closing.",
+          "Handmade or locally produced goods only.",
+          "Paths are gravel: bring boards or mats for heavy display stands."
+        ]
+      }
     }
   ],
   "plots": [

@@ -30,7 +30,7 @@ export function MarketFooter({ market }: { market: Market }) {
           {market.address}
         </address>
         <p>
-          <Link href={paths.visit} className={linkClass}>
+          <Link href={`${paths.visit}#getting-here`} className={linkClass}>
             How to get here
           </Link>
         </p>
@@ -49,7 +49,7 @@ export function MarketFooter({ market }: { market: Market }) {
         {market.openingHours.exceptions.length ? (
           <p className="text-sm">
             Some days differ:{" "}
-            <Link href={paths.visit} className="underline underline-offset-4 hover:text-gold-200">
+            <Link href={`${paths.visit}#hours`} className="underline underline-offset-4 hover:text-gold-200">
               see all dates
             </Link>
             .

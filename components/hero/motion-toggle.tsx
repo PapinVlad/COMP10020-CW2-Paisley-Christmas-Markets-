@@ -38,7 +38,7 @@ export function MotionToggle({ className = "" }: { className?: string }) {
         window.localStorage.setItem(KEY, paused ? "running" : "paused");
         window.dispatchEvent(new Event(EVENT));
       }}
-      className={`inline-flex min-h-11 items-center gap-2 px-2 font-pixel text-base text-snow-50 underline underline-offset-4 ${className}`}
+      className={`inline-flex min-h-11 items-center gap-2 px-2 font-pixel text-lg text-snow-50 underline underline-offset-4 ${className}`}
     >
       {paused ? "Play animations" : "Pause animations"}
     </button>

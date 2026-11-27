@@ -34,7 +34,7 @@ export function MobileMenu({ children }: { children: ReactNode }) {
         aria-expanded={open}
         aria-controls={panelId}
         onClick={() => setOpen((o) => !o)}
-        className="inline-flex min-h-11 items-center gap-2 px-2 font-pixel text-base text-snow-50"
+        className="inline-flex min-h-11 items-center gap-2 px-2 font-pixel text-lg text-snow-50"
       >
         <MenuIcon open={open} />
         {open ? "Close" : "Menu"}

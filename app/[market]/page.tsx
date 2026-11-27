@@ -3,22 +3,21 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Hero } from "@/components/hero/hero";
 import { OpenStatus } from "@/components/hero/open-status";
+import { FaqList } from "@/components/faq-list";
 import { MarketMap } from "@/components/market-map";
+import { SpecialDates, WeeklyHours } from "@/components/opening-hours";
 import { ButtonLink } from "@/components/ui/button";
 import { getMarketBySlug, getMarketFaqs, getMarketPlots } from "@/lib/data";
-import { weekdays } from "@/lib/data/schemas";
 import { formatDateRange } from "@/lib/markets/format";
-import { hoursOn } from "@/lib/markets/hours";
 import { marketPaths } from "@/lib/site";
 
-const DAY_NAMES = { mon: "Monday", tue: "Tuesday", wed: "Wednesday", thu: "Thursday", fri: "Friday", sat: "Saturday", sun: "Sunday" } as const;
-const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
-
-function formatDay(iso: string) {
-  const [, m, d] = iso.split("-").map(Number);
-  const weekday = new Date(`${iso}T12:00:00Z`).toLocaleDateString("en-GB", { weekday: "long", timeZone: "UTC" });
-  return `${weekday} ${d} ${MONTHS[m - 1]}`;
-}
+/*
+ * Like the market layout, the home page may block a navigation (Cache Components
+ * "instant" check) instead of wrapping itself in <Suspense>: with a boundary here
+ * the prerendered HTML streamed a fallback and swapped the content in by script,
+ * so the page was blank without JavaScript. See DECISIONS.md.
+ */
+export const instant = false;
 
 /**
  * The market home page, top to bottom: hero, about, the map, opening hours,
@@ -73,42 +72,9 @@ export default async function MarketHomePage({ params }: PageProps<"/[market]">)
               openingHours={market.openingHours}
             />
             <p>{formatDateRange(market.startsOn, market.endsOn)}</p>
-            <table className="w-full max-w-md border-collapse text-left tabular-nums">
-              <caption className="sr-only">Usual opening hours by day</caption>
-              <tbody>
-                {weekdays.map((day) => {
-                  const ranges = market.openingHours.weekly[day];
-                  return (
-                    <tr key={day} className="border-b-2 border-snow-200">
-                      <th scope="row" className="py-2 pr-6 font-pixel font-normal">
-                        {DAY_NAMES[day]}
-                      </th>
-                      <td className="py-2">{ranges.length ? ranges.map((r) => `${r.opens}–${r.closes}`).join(", ") : "Closed"}</td>
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
+            <WeeklyHours hours={market.openingHours} />
           </div>
-          {market.openingHours.exceptions.length ? (
-            <div className="flex flex-col gap-3">
-              <h3 className="font-pixel text-xl">Special dates</h3>
-              <ul className="flex flex-col gap-3">
-                {market.openingHours.exceptions.map((e) => {
-                  const ranges = hoursOn(market.openingHours, e.date).ranges;
-                  return (
-                    <li key={e.date} className="flex flex-col border-b-2 border-snow-200 pb-3">
-                      <span className="font-pixel">{formatDay(e.date)}</span>
-                      <span>
-                        {ranges.length ? ranges.map((r) => `${r.opens}–${r.closes}`).join(", ") : "Closed"}
-                        {e.note ? <span className="text-wood-700"> · {e.note}</span> : null}
-                      </span>
-                    </li>
-                  );
-                })}
-              </ul>
-            </div>
-          ) : null}
+          <SpecialDates hours={market.openingHours} />
         </div>
         <p className="mt-8">
           <Link href={paths.visit} className="underline underline-offset-4">
@@ -119,16 +85,7 @@ export default async function MarketHomePage({ params }: PageProps<"/[market]">)
 
       {featured.length ? (
         <Section id="faq" title="Questions visitors ask" tone="shade">
-          <div className="flex max-w-3xl flex-col gap-3">
-            {featured.map((f) => (
-              <details key={f.id} className="faq-item px-frame m-1 bg-snow-50">
-                <summary className="flex min-h-11 cursor-pointer items-center gap-3 px-4 py-3 font-pixel text-lg">
-                  {f.question}
-                </summary>
-                <p className="max-w-prose px-4 pb-4">{f.answer}</p>
-              </details>
-            ))}
-          </div>
+          <FaqList faqs={featured} />
           <p className="mt-6">
             <Link href={paths.faq} className="underline underline-offset-4">
               All questions, for visitors and traders
@@ -192,7 +149,7 @@ function Fact({ term, value, detail }: { term: string; value?: string; detail: s
   return (
     <div className="px-frame m-1 flex flex-col gap-1 bg-snow-50 p-4">
       <dt className="font-pixel text-lg">{term}</dt>
-      {value ? <dd className="font-pixel text-5xl leading-none text-wine-700">{value}</dd> : null}
+      {value ? <dd className="font-sans text-5xl leading-none font-bold text-wine-700">{value}</dd> : null}
       <dd className="text-base text-wood-700">{detail}</dd>
     </div>
   );

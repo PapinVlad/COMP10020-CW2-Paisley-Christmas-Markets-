@@ -46,7 +46,7 @@ export function SiteHeader({ brandHref, brandLabel, nav, cta, account }: SiteHea
         <div className="hidden items-center gap-2 lg:flex">
           <Nav items={nav} label="Main" />
           {cta ? (
-            <ButtonLink href={cta.href} className="ml-2 text-base">
+            <ButtonLink href={cta.href} className="ml-2">
               {cta.label}
             </ButtonLink>
           ) : null}

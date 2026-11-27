@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import type { OpeningHours } from "@/lib/data/schemas";
 import { openStatus, type OpenStatus as Status } from "@/lib/markets/hours";
+import { withNums } from "@/components/ui/num";
 
 type Props = {
   timezone: string;
@@ -37,7 +38,7 @@ export function OpenStatus({ timezone, startsOn, endsOn, openingHours, tone = "n
             aria-hidden="true"
             className={`inline-block size-3 ${status.state === "open" ? "bg-gold-500" : "bg-frost-400"}`}
           />
-          {status.label}
+          <span>{withNums(status.label)}</span>
         </>
       ) : (
         <span className="opacity-0">Checking opening hours</span>

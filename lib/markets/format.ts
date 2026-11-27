@@ -22,3 +22,15 @@ export function formatDateRange(startsOn: string, endsOn: string): string {
   if (a.d !== b.d) return `${a.d} to ${b.d} ${MONTHS[b.m - 1]} ${b.y}`;
   return `${b.d} ${MONTHS[b.m - 1]} ${b.y}`;
 }
+
+/** One date with its weekday, as on a market poster: "Tuesday 1 December". */
+export function formatDay(isoDate: string): string {
+  const { m, d } = parts(isoDate);
+  const weekday = new Date(`${isoDate}T12:00:00Z`).toLocaleDateString("en-GB", { weekday: "long", timeZone: "UTC" });
+  return `${weekday} ${d} ${MONTHS[m - 1]}`;
+}
+
+/** Opening ranges for a day, "12:00–20:00" or "10:00–13:00, 14:00–18:00"; no ranges means closed. */
+export function formatRanges(ranges: { opens: string; closes: string }[]): string {
+  return ranges.length ? ranges.map((r) => `${r.opens}–${r.closes}`).join(", ") : "Closed";
+}

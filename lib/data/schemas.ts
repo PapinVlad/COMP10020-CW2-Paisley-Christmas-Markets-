@@ -40,6 +40,26 @@ export const themeSchema = z.object({
   font: z.enum(["jacquard"]),
 });
 
+/**
+ * What a market tells traders on its /traders page. Fees are display text set by
+ * the organiser ("£1,450 for the season"): the platform takes no payments.
+ */
+export const traderInfoSchema = z.object({
+  intro: z.string().max(600),
+  reasons: z.array(z.object({ title: nonEmpty.max(40), text: nonEmpty.max(200) })).max(4),
+  plot_types: z
+    .array(
+      z.object({
+        name: nonEmpty.max(40),
+        size: nonEmpty.max(40),
+        fee: nonEmpty.max(60),
+        includes: z.array(nonEmpty.max(80)).max(6),
+      }),
+    )
+    .max(4),
+  rules: z.array(nonEmpty.max(200)).max(12),
+});
+
 export const marketRowSchema = z
   .object({
     id: nonEmpty,
@@ -62,6 +82,7 @@ export const marketRowSchema = z
     theme: themeSchema,
     map_cols: z.int().min(4).max(32),
     map_rows: z.int().min(4).max(32),
+    trader_info: traderInfoSchema,
   })
   .refine((m) => m.starts_on <= m.ends_on, { message: "The market must end on or after its start date" });
 

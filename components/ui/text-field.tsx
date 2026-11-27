@@ -20,7 +20,7 @@ export function TextField({ label, hint, error, id, className = "", ...props }: 
 
   return (
     <div className={`flex flex-col gap-1.5 ${className}`}>
-      <label htmlFor={inputId} className="font-pixel text-base">
+      <label htmlFor={inputId} className="font-pixel text-lg">
         {label}
         {props.required ? (
           <span className="font-sans font-normal text-wood-700"> (required)</span>

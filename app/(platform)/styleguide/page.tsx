@@ -92,7 +92,7 @@ export default async function StyleguidePage() {
                         className="px-frame m-1 block h-16"
                         style={{ background: `var(--${token})` }}
                       />
-                      <span className="font-pixel text-base">{colour.name}</span>
+                      <span className="font-pixel text-lg">{colour.name}</span>
                       <span className="text-sm text-wood-700">
                         <code>{token}</code> · <code>{colour.hex}</code>
                       </span>
@@ -150,7 +150,7 @@ export default async function StyleguidePage() {
           <Specimen name="Headings and labels · Pixelify Sans" note="Section headings 32 px, card headings 24 px, labels and buttons 16 to 18 px.">
             <p className="font-pixel text-3xl">Plan your visit</p>
             <p className="font-pixel text-2xl">Hans’s Glühwein Hütte</p>
-            <p className="font-pixel text-base">Opening hours</p>
+            <p className="font-pixel text-lg">Opening hours</p>
           </Specimen>
           <Specimen name="Body · Atkinson Hyperlegible" note="Designed for legibility. Body 18 px, small 16 px, lines up to 70 characters.">
             <p className="max-w-prose text-lg">
@@ -209,7 +209,7 @@ export default async function StyleguidePage() {
           {stallCategories.map((category) => (
             <figure key={category} className="flex flex-col items-center gap-2">
               <PixelHut roof={categoryStyle[category].roof} scale={3} />
-              <figcaption className="font-pixel text-sm">{categoryStyle[category].label}</figcaption>
+              <figcaption className="font-pixel text-lg">{categoryStyle[category].label}</figcaption>
             </figure>
           ))}
           <p className="text-base text-wood-700">Placeholder hut sprite, 16 × 16 at ×3, one canopy per category.</p>
@@ -230,7 +230,7 @@ export default async function StyleguidePage() {
           <TextField label="Plot" name="plot" defaultValue="B3" disabled hint="Chosen on the map." />
           <TextField label="Phone" name="phone" type="tel" placeholder="07700 900123" />
           <fieldset className="flex flex-col gap-3 sm:col-span-2">
-            <legend className="font-pixel text-base">Consent</legend>
+            <legend className="font-pixel text-lg">Consent</legend>
             <label className="flex items-start gap-3">
               <input type="checkbox" name="privacy" className="mt-1 size-5" required />
               <span>I have read the privacy policy (required).</span>

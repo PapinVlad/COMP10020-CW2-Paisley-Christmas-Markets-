@@ -60,6 +60,10 @@
   --color-ink-muted: var(--wood-700);
   --color-gold: var(--gold-500);
 
+  /* Reading measure. Tailwind's 65ch counts "0"s, and Atkinson's 0 is narrow next to its
+     average letter, so 65ch let lines run past 90 characters. 36em keeps them near 70-75. */
+  --max-width-prose: 36em;
+
   --font-sans: var(--font-body);
   --font-display: var(--font-jacquard);
   --font-pixel: var(--font-pixelify);
@@ -118,7 +122,8 @@ a,
 .btn {
   font-variant-ligatures: none;
   /* Only the regular (400) is loaded: from 500 up its capital C closes up and reads
-     as O ("Ohristmas"). Never let the browser fake a bold either. */
+     as O ("Ohristmas"). Never let the browser fake a bold either. The same happens
+     below 18 px at 1x ("Orafts"), so the pixel face is never set smaller than that. */
   font-synthesis-weight: none;
 }
 
@@ -218,6 +223,26 @@ a,
     --edge-shade: var(--snow-200);
     --label: var(--night-600);
     cursor: not-allowed;
+  }
+
+  /* A radio styled as a sign (category filter): the hidden input's focus ring is drawn on the sign. */
+  .chip-radio {
+    gap: 0.375rem;
+  }
+  /* The count sits in a darker inset of the sign (no brackets: Pixelify's read as braces). */
+  .chip-count {
+    min-width: 1.5rem;
+    padding: 0.125rem 0.375rem;
+    text-align: center;
+    /* Numbers in the body face: Pixelify's 5 reads as S at sign size. */
+    font-family: var(--font-body);
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    background: color-mix(in srgb, var(--night-950) 22%, transparent);
+  }
+  .chip-radio:has(input:focus-visible) {
+    outline: 3px solid var(--focus);
+    outline-offset: calc(var(--px) + 3px);
   }
 
   /* Text inputs: a two-pixel frame that darkens on focus and turns red on error. */
@@ -379,6 +404,11 @@ a,
 }
 .map-plot:focus-visible {
   outline-offset: 0;
+}
+/* Stall directory: huts outside the current filter fade back but stay where they stand (and stay operable). */
+.map-plot[data-dim] {
+  opacity: 0.3;
+  filter: grayscale(0.6);
 }
 @media (hover: hover) and (pointer: fine) {
   button.map-plot:hover {
@@ -544,6 +574,27 @@ a,
 }
 .faq-item[open] > summary::before {
   background: linear-gradient(var(--night-950), var(--night-950)) center / 12px 4px no-repeat;
+}
+
+/* Stall card: the hut at ×3, first frame (the card is reading matter, so it does not twinkle). */
+.hut-sprite {
+  flex: none;
+  width: 48px;
+  height: 48px;
+  background: 0 0 / 96px 48px no-repeat;
+  image-rendering: pixelated;
+}
+.hut-sprite[data-category="food"] {
+  background-image: url("/sprites/hut-food.png");
+}
+.hut-sprite[data-category="drinks"] {
+  background-image: url("/sprites/hut-drinks.png");
+}
+.hut-sprite[data-category="crafts"] {
+  background-image: url("/sprites/hut-crafts.png");
+}
+.hut-sprite[data-category="gifts"] {
+  background-image: url("/sprites/hut-gifts.png");
 }
 
 /* Map key: the same sprites at ×2, first frame only (no twinkle). */

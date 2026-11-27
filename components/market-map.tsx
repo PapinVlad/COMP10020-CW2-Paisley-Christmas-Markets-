@@ -2,8 +2,10 @@
 
 import Link from "next/link";
 import { useMemo, useRef, useState } from "react";
+import { CategoryChip } from "@/components/category-chip";
 import { MapWalkers } from "@/components/map-walkers";
 import { ButtonLink } from "@/components/ui/button";
+import { Num } from "@/components/ui/num";
 import type { PlotWithStall } from "@/lib/data/types";
 import { layoutMap } from "@/lib/map/layout";
 import { marketPaths } from "@/lib/site";
@@ -24,12 +26,67 @@ export function plotLabel(plot: PlotWithStall): string {
 }
 
 /**
- * The interactive pixel map. Stalls are real <button>s in a CSS grid, so the
- * map works by keyboard and screen reader; a list view shows the same plots.
- * Trees, ground, twinkling lights and walking visitors are decoration (aria-hidden).
+ * The interactive pixel map with its list twin, as used on the home page.
+ * Stalls are real <button>s in a CSS grid, so the map works by keyboard and
+ * screen reader; the list view shows the same plots.
  */
 export function MarketMap({ marketSlug, cols, rows, plots }: MarketMapProps) {
   const [view, setView] = useState<"map" | "list">("map");
+  const occupied = plots.filter((p) => p.stall);
+  const free = plots.filter((p) => p.status === "free");
+
+  return (
+    <div className="flex flex-col gap-6">
+      <div className="flex flex-wrap items-center gap-2">
+        <ViewToggle view={view} onChange={setView} />
+        <p className="text-base text-wood-700">
+          {occupied.length} stalls · {free.length} free plots
+        </p>
+      </div>
+
+      {view === "map" ? (
+        <>
+          <p className="-mt-3 text-base text-wood-700 sm:hidden">
+            Swipe sideways to see the whole market, or switch to the list.
+          </p>
+          <MapView marketSlug={marketSlug} cols={cols} rows={rows} plots={plots} />
+        </>
+      ) : (
+        <PlotList plots={plots} marketSlug={marketSlug} />
+      )}
+    </div>
+  );
+}
+
+/** Map or list: two pressed-state buttons, so the current view is announced. */
+export function ViewToggle({ view, onChange }: { view: "map" | "list"; onChange: (v: "map" | "list") => void }) {
+  return (
+    <div role="group" aria-label="View the market as" className="flex flex-wrap items-center gap-2">
+      {(["map", "list"] as const).map((v) => (
+        <button
+          key={v}
+          type="button"
+          aria-pressed={view === v}
+          onClick={() => onChange(v)}
+          className={`btn ${view === v ? "" : "btn-plank"}`}
+        >
+          {v === "map" ? "Map" : "List"}
+        </button>
+      ))}
+    </div>
+  );
+}
+
+type MapViewProps = MarketMapProps & {
+  /** When set, plots outside it are dimmed (the stall directory's filter). */
+  matches?: Set<string> | null;
+};
+
+/**
+ * The map itself, its key and the plot dialog. Trees, ground, twinkling lights
+ * and walking visitors are decoration (aria-hidden).
+ */
+export function MapView({ marketSlug, cols, rows, plots, matches = null }: MapViewProps) {
   const [selected, setSelected] = useState<PlotWithStall | null>(null);
   const dialogRef = useRef<HTMLDialogElement>(null);
   const grid = useMemo(() => layoutMap({ cols, rows }, plots), [cols, rows, plots]);
@@ -39,37 +96,11 @@ export function MarketMap({ marketSlug, cols, rows, plots }: MarketMapProps) {
     setSelected(plot);
     dialogRef.current?.showModal();
   };
-
-  const occupied = plots.filter((p) => p.stall);
-  const free = plots.filter((p) => p.status === "free");
+  const dim = (plot: PlotWithStall) => (matches && !matches.has(plot.id) ? "" : undefined);
 
   return (
-    <div className="flex flex-col gap-6">
-      <div role="group" aria-label="View the market as" className="flex flex-wrap items-center gap-2">
-        {(["map", "list"] as const).map((v) => (
-          <button
-            key={v}
-            type="button"
-            aria-pressed={view === v}
-            onClick={() => setView(v)}
-            className={`btn ${view === v ? "" : "btn-plank"} text-base`}
-          >
-            {v === "map" ? "Map" : "List"}
-          </button>
-        ))}
-        <p className="text-base text-wood-700">
-          {occupied.length} stalls · {free.length} free plots
-        </p>
-      </div>
-
-      {view === "map" ? (
-        <p className="-mt-3 text-base text-wood-700 sm:hidden">
-          Swipe sideways to see the whole market, or switch to the list.
-        </p>
-      ) : null}
-
-      {view === "map" ? (
-        <div className="flex flex-col gap-8 lg:flex-row lg:items-start">
+    <>
+      <div className="flex flex-col gap-8 lg:flex-row lg:items-start">
         <div
           className="market-map min-w-0 overflow-x-auto pb-2"
           role="region"
@@ -101,6 +132,7 @@ export function MarketMap({ marketSlug, cols, rows, plots }: MarketMapProps) {
                       aria-label={plotLabel(plot)}
                       className="map-plot"
                       data-kind="unavailable"
+                      data-dim={dim(plot)}
                       style={{
                         gridColumn: `${plot.col + 1} / span ${plot.width}`,
                         gridRow: `${plot.row + 1} / span ${plot.height}`,
@@ -117,6 +149,7 @@ export function MarketMap({ marketSlug, cols, rows, plots }: MarketMapProps) {
                       className="map-plot"
                       data-kind={plot.stall ? "stall" : "free"}
                       data-category={plot.stall?.category}
+                      data-dim={dim(plot)}
                       style={{
                         gridColumn: `${plot.col + 1} / span ${plot.width}`,
                         gridRow: `${plot.row + 1} / span ${plot.height}`,
@@ -131,11 +164,7 @@ export function MarketMap({ marketSlug, cols, rows, plots }: MarketMapProps) {
           </div>
         </div>
         <MapKey />
-        </div>
-      ) : (
-        <PlotList plots={plots} marketSlug={marketSlug} />
-      )}
-
+      </div>
       <dialog
         ref={dialogRef}
         aria-labelledby="plot-dialog-title"
@@ -160,7 +189,7 @@ export function MarketMap({ marketSlug, cols, rows, plots }: MarketMapProps) {
                 </p>
                 <p>{selected.stall.description}</p>
                 <div>
-                  <h3 className="font-pixel text-base">On the counter</h3>
+                  <h3 className="font-pixel text-lg">On the counter</h3>
                   <ul className="mt-1 flex flex-wrap gap-x-4 gap-y-1">
                     {selected.stall.products.map((p) => (
                       <li key={p} className="flex items-center gap-2">
@@ -180,11 +209,13 @@ export function MarketMap({ marketSlug, cols, rows, plots }: MarketMapProps) {
             ) : (
               <>
                 <h2 id="plot-dialog-title" className="font-pixel text-2xl leading-tight">
-                  Plot {selected.code} is free
+                  Plot <Num>{selected.code}</Num> is free
                 </h2>
                 <p>Not taken yet. Are you a trader? Claim this spot for the season.</p>
                 <div className="flex flex-wrap gap-3">
-                  <ButtonLink href={paths.apply(selected.code)}>Claim plot {selected.code}</ButtonLink>
+                  <ButtonLink href={paths.apply(selected.code)}>
+                    Claim plot <Num>{selected.code}</Num>
+                  </ButtonLink>
                   <CloseButton onClose={() => dialogRef.current?.close()} />
                 </div>
               </>
@@ -192,7 +223,7 @@ export function MarketMap({ marketSlug, cols, rows, plots }: MarketMapProps) {
           </div>
         ) : null}
       </dialog>
-    </div>
+    </>
   );
 }
 
@@ -230,18 +261,6 @@ function CloseButton({ onClose }: { onClose: () => void }) {
   );
 }
 
-export function CategoryChip({ category }: { category: keyof typeof categoryStyle }) {
-  const style = categoryStyle[category];
-  return (
-    <span
-      className="px-frame inline-block px-2 py-0.5 font-pixel text-sm text-snow-50"
-      style={{ background: `var(--${style.chip})`, ["--frame" as string]: `var(--${style.chip})`, ["--fw" as string]: "2px" }}
-    >
-      {style.label}
-    </span>
-  );
-}
-
 /** The same plots as a list: the accessible mirror of the map. */
 function PlotList({ plots, marketSlug }: { plots: PlotWithStall[]; marketSlug: string }) {
   const paths = marketPaths(marketSlug);
@@ -249,7 +268,7 @@ function PlotList({ plots, marketSlug }: { plots: PlotWithStall[]; marketSlug: s
     <ul className="grid gap-x-8 gap-y-4 sm:grid-cols-2" aria-label="Plots">
       {plots.map((plot) => (
         <li key={plot.id} className="flex items-start gap-3 border-b-2 border-snow-200 pb-4">
-          <span className="w-10 shrink-0 font-pixel text-lg text-wood-700">{plot.code}</span>
+          <span className="w-10 shrink-0 text-lg font-bold text-wood-700">{plot.code}</span>
           {plot.stall ? (
             <div className="flex flex-col gap-1">
               <Link href={paths.stall(plot.stall.slug)} className="font-pixel text-lg underline underline-offset-4">

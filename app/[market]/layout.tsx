@@ -7,6 +7,15 @@ import { isValidMarketSlug } from "@/lib/markets/slug";
 import { marketNav, marketPaths } from "@/lib/site";
 import { themeStyle } from "@/lib/theme/market-theme";
 
+/*
+ * This layout is allowed to block a navigation (Cache Components "instant" check).
+ * It reads the market slug to theme the whole site, so it only re-renders when a
+ * visitor moves to a different market, which in production is a different domain.
+ * Navigations inside one market keep this layout and stay instant; the pages below
+ * read their params inside <Suspense>.
+ */
+export const instant = false;
+
 /** Every market in the data layer is prerendered at build time. */
 export async function generateStaticParams() {
   const markets = await listMarkets();

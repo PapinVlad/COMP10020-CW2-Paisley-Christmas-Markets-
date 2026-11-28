@@ -13,7 +13,10 @@
     "test:watch": "vitest",
     "test:rls": "vitest run --config vitest.rls.config.mts",
     "test:e2e": "playwright test",
-    "check": "npm run lint && npm run typecheck && npm run test && npm run build"
+    "check": "npm run lint && npm run typecheck && npm run test && npm run build",
+    "db:seed:build": "node scripts/build-seed.mjs",
+    "db:demo-accounts": "node --env-file=.env.local scripts/create-demo-accounts.mjs",
+    "db:erd": "node scripts/build-erd.mjs"
   },
   "dependencies": {
     "@supabase/ssr": "^0.12.7",

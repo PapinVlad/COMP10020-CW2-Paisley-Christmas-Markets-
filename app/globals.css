@@ -245,6 +245,41 @@ a,
     outline-offset: calc(var(--px) + 3px);
   }
 
+  /* Checkbox: the same two-pixel frame as a text input; ticked, it fills with
+     night blue and shows a pixel tick in snow. A real <input>, so the keyboard,
+     forms and screen readers treat it as a checkbox. */
+  .field-check {
+    --frame: var(--night-600);
+    --fw: 2px;
+    appearance: none;
+    flex-shrink: 0;
+    width: 1.5rem;
+    height: 1.5rem;
+    margin: 0.125rem;
+    background: var(--snow-50);
+    border-radius: 0;
+    cursor: pointer;
+  }
+  .field-check:checked {
+    background: var(--night-800)
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 8' shape-rendering='crispEdges'%3E%3Cpath fill='%23f4f7fb' d='M6 1h2v1H6zM5 2h2v1H5zM0 3h1v1H0zM4 3h2v1H4zM0 4h2v1H0zM3 4h2v1H3zM1 5h3v1H1zM2 6h1v1H2z'/%3E%3C/svg%3E")
+      center / 1rem no-repeat;
+    --frame: var(--night-950);
+  }
+  .field-check:focus-visible {
+    outline: 3px solid var(--focus);
+    outline-offset: 4px;
+  }
+  .field-check[aria-invalid="true"] {
+    --frame: var(--wine-500);
+    --fw: 3px;
+  }
+  @media (forced-colors: active) {
+    .field-check {
+      appearance: auto;
+    }
+  }
+
   /* Text inputs: a two-pixel frame that darkens on focus and turns red on error. */
   .field-input {
     --frame: var(--night-600);

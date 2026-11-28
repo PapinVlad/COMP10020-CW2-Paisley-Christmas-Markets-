@@ -65,3 +65,14 @@ Coming soon.
 | Pixel-art sprites (`public/sprites`) | Original, drawn in code (`pixel-art/market`) | Own work |
 
 All organisations, traders and people in the demo data are fictional.
+
+## Demo accounts
+
+All people are fictional. These details are also shown on the sign-in page.
+
+| Role | Email | Password |
+| --- | --- | --- |
+| Organiser (admin) | organiser@example.com | Markthalle-Organiser-2026 |
+| Trader | trader@example.com | Markthalle-Trader-2026 |
+
+Recreate or reset them with `npm run db:demo-accounts` (needs `SUPABASE_SECRET_KEY` in `.env.local`).

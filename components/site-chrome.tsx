@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Suspense, type ReactNode } from "react";
+import { AccountNav } from "@/components/account-nav";
 import { Garland } from "@/components/garland";
 import { MainNav } from "@/components/main-nav";
 import { MobileMenu } from "@/components/mobile-menu";
@@ -25,16 +26,15 @@ type SiteHeaderProps = {
   nav: readonly NavItem[];
   /** The one highlighted action, e.g. "For traders". */
   cta?: NavItem;
-  /** Account link at the far end, e.g. "Sign in". */
-  account?: NavItem;
+  /** The account end of the header: "compact" on market pages, "full" (adds My data) on shared pages. */
+  account?: "full" | "compact";
 };
 
 /**
  * Header on a night sky with a garland of string lights along its lower edge.
  * From lg up the links sit in a row; below that they fold into a Menu button.
  */
-export function SiteHeader({ brandHref, brandLabel, nav, cta, account }: SiteHeaderProps) {
-  const all = [...nav, ...(account ? [account] : [])];
+export function SiteHeader({ brandHref, brandLabel, nav, cta, account = "compact" }: SiteHeaderProps) {
   return (
     <header className="on-night relative z-30 bg-night-800 text-snow-50">
       <div className="mx-auto flex min-h-16 max-w-6xl items-center justify-between gap-4 px-4 py-2 lg:min-h-20">
@@ -44,18 +44,19 @@ export function SiteHeader({ brandHref, brandLabel, nav, cta, account }: SiteHea
         </Link>
 
         <div className="hidden items-center gap-2 lg:flex">
-          <Nav items={nav} label="Main" />
+          {nav.length > 0 ? <Nav items={nav} label="Main" /> : null}
           {cta ? (
             <ButtonLink href={cta.href} className="ml-2">
               {cta.label}
             </ButtonLink>
           ) : null}
-          {account ? <Nav items={[account]} label="Account" /> : null}
+          <AccountNav variant={account} />
         </div>
 
         <MobileMenu>
           <div className="flex flex-col gap-4">
-            <Nav items={all} label="Main" orientation="column" />
+            {nav.length > 0 ? <Nav items={nav} label="Main" orientation="column" /> : null}
+            <AccountNav orientation="column" variant={account} />
             {cta ? (
               <div>
                 <ButtonLink href={cta.href}>{cta.label}</ButtonLink>

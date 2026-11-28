@@ -39,12 +39,12 @@ export default async function MarketLayout({ children, params }: LayoutProps<"/[
   const market = await getMarketBySlug(slug);
   if (!market) notFound();
 
-  const { nav, cta, account } = marketNav(slug);
+  const { nav, cta } = marketNav(slug);
 
   return (
     // The market's own palette overrides the default tokens for everything inside.
     <div className="flex flex-1 flex-col bg-snow-50" style={themeStyle(market.theme)}>
-      <SiteHeader brandHref={marketPaths(slug).home} brandLabel={market.name} nav={nav} cta={cta} account={account} />
+      <SiteHeader brandHref={marketPaths(slug).home} brandLabel={market.name} nav={nav} cta={cta} />
       <SiteMain>{children}</SiteMain>
       <MarketFooter market={market} />
     </div>

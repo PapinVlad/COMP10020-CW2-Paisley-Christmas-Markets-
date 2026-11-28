@@ -32,8 +32,9 @@ describe("marketPaths", () => {
 });
 
 describe("marketNav", () => {
-  it("links to the same market's pages, the trader page and the shared sign-in", () => {
-    const { nav, cta, account } = marketNav("winter-lights");
+  it("links to the same market's pages and the trader page", () => {
+    // (the sign-in link moved into the header's AccountNav, which knows who is signed in)
+    const { nav, cta } = marketNav("winter-lights");
     expect(nav.map((i) => i.href)).toEqual([
       "/winter-lights/visit",
       "/winter-lights/stalls",
@@ -41,6 +42,5 @@ describe("marketNav", () => {
       "/winter-lights/faq",
     ]);
     expect(cta).toEqual({ href: "/winter-lights/traders", label: "For traders" });
-    expect(account.href).toBe("/login");
   });
 });

@@ -10,6 +10,8 @@ import {
   stallRowSchema,
 } from "@/lib/data/schemas";
 import { parseDataSourceName } from "@/lib/data/source";
+import { createSupabaseSource } from "@/lib/data/supabase-source";
+import type { SupabaseClient } from "@supabase/supabase-js";
 import { joinPlotsWithStalls, toMarket, toPlot, toStall, type Plot, type Stall } from "@/lib/data/types";
 import { formatDateRange } from "@/lib/markets/format";
 import { contrastRatio } from "@/lib/theme/contrast";
@@ -186,5 +188,49 @@ describe("formatDateRange", () => {
     ["2026-12-05", "2026-12-05", "5 December 2026"],
   ])("%s → %s", (a, b, expected) => {
     expect(formatDateRange(a, b)).toBe(expected);
+  });
+});
+
+describe("createSupabaseSource", () => {
+  function fakeClient(result: { data: unknown[] | null; error: { message: string } | null }) {
+    const calls: { table?: string; select?: string; eq: [string, string][] } = { eq: [] };
+    const query = {
+      eq(column: string, value: string) {
+        calls.eq.push([column, value]);
+        return query;
+      },
+      then(resolve: (r: typeof result) => unknown) {
+        return Promise.resolve(result).then(resolve);
+      },
+    };
+    const client = {
+      from(table: string) {
+        calls.table = table;
+        return {
+          select(columns: string) {
+            calls.select = columns;
+            return query;
+          },
+        };
+      },
+    };
+    return { client: client as unknown as SupabaseClient, calls };
+  }
+
+  it("reads a whole table, or only one market's rows", async () => {
+    const all = fakeClient({ data: [{ id: "a" }], error: null });
+    expect(await createSupabaseSource(() => all.client).rows("markets")).toEqual([{ id: "a" }]);
+    expect(all.calls).toEqual({ table: "markets", select: "*", eq: [] });
+
+    const one = fakeClient({ data: [], error: null });
+    await createSupabaseSource(() => one.client).rows("stalls", "m-1");
+    expect(one.calls).toEqual({ table: "stalls", select: "*", eq: [["market_id", "m-1"]] });
+  });
+
+  it("turns a Supabase error into a readable exception", async () => {
+    const failing = fakeClient({ data: null, error: { message: "permission denied for table stalls" } });
+    await expect(createSupabaseSource(() => failing.client).rows("stalls")).rejects.toThrow(
+      /could not read stalls: permission denied/,
+    );
   });
 });

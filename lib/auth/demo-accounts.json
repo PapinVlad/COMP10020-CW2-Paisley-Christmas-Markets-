@@ -1,0 +1,16 @@
+[
+  {
+    "role": "admin",
+    "label": "Organiser",
+    "email": "organiser@example.com",
+    "password": "Markthalle-Organiser-2026",
+    "displayName": "Morag Organiser (demo)"
+  },
+  {
+    "role": "trader",
+    "label": "Trader",
+    "email": "trader@example.com",
+    "password": "Markthalle-Trader-2026",
+    "displayName": "Tam Trader (demo)"
+  }
+]

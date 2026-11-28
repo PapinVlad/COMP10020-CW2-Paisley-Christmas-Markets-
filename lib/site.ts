@@ -31,7 +31,7 @@ export function marketPaths(slug: string) {
 }
 
 /** Header links on market pages; "For traders" is the highlighted call to action. */
-export function marketNav(slug: string): { nav: NavItem[]; cta: NavItem; account: NavItem } {
+export function marketNav(slug: string): { nav: NavItem[]; cta: NavItem } {
   const p = marketPaths(slug);
   return {
     nav: [
@@ -41,17 +41,9 @@ export function marketNav(slug: string): { nav: NavItem[]; cta: NavItem; account
       { href: p.faq, label: "FAQ" },
     ],
     cta: { href: p.traders, label: "For traders" },
-    account: { href: "/login", label: "Sign in" },
   };
 }
 
-/** Header links on shared pages (sign-in, trader, account, admin, legal). */
-export const platformNav: readonly NavItem[] = [
-  { href: "/trader", label: "My applications" },
-  { href: "/account", label: "My data" },
-  { href: "/admin", label: "Admin" },
-];
-export const platformAccount: NavItem = { href: "/login", label: "Sign in" };
 
 /**
  * True when `href` is the current page or one of its parents,

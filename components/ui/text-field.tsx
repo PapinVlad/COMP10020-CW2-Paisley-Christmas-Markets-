@@ -49,7 +49,7 @@ export function TextField({ label, hint, error, id, className = "", ...props }: 
 }
 
 /** 8×8 pixel warning sign, drawn in the palette. */
-function ErrorIcon() {
+export function ErrorIcon() {
   const rows = ["...KK...", "..KRRK..", "..KSSK..", ".KRSSRK.", ".KRSSRK.", "KRRRRRRK", "KRRSSRRK", "KKKKKKKK"];
   const fill: Record<string, string> = { K: "var(--wine-700)", R: "var(--wine-500)", S: "var(--snow-50)" };
   return (

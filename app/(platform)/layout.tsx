@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { Container, FooterColumn, SiteFooter, SiteHeader, SiteMain } from "@/components/site-chrome";
-import { platformAccount, platformNav, site } from "@/lib/site";
+import { site } from "@/lib/site";
 
 /**
  * Layout for pages shared by all markets: sign-in, trader area, account,
@@ -10,7 +10,7 @@ import { platformAccount, platformNav, site } from "@/lib/site";
 export default function PlatformLayout({ children }: LayoutProps<"/">) {
   return (
     <>
-      <SiteHeader brandHref="/" brandLabel={site.name} nav={platformNav} account={platformAccount} />
+      <SiteHeader brandHref="/" brandLabel={site.name} nav={[]} account="full" />
       <SiteMain>
         <Container>{children}</Container>
       </SiteMain>

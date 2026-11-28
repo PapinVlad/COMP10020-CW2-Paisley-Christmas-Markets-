@@ -245,6 +245,29 @@ a,
     outline-offset: calc(var(--px) + 3px);
   }
 
+  /* A radio in a form shown as a sign: a wooden plank until chosen, then lantern gold.
+     Driven by :checked, so it needs no JavaScript. */
+  .choice-chip:not(:has(input:checked)) {
+    --face: var(--wood-700);
+    --face-hover: var(--wood-900);
+    --edge-light: var(--wood-500);
+    --edge-shade: var(--wood-900);
+    --label: var(--snow-50);
+  }
+  .choice-chip:has(input:focus-visible) {
+    outline: 3px solid var(--focus);
+    outline-offset: calc(var(--px) + 3px);
+  }
+  .choice-chip .choice-tick {
+    display: none;
+  }
+  .choice-chip:has(input:checked) .choice-tick {
+    display: block;
+  }
+  [data-invalid] .choice-chip {
+    --frame: var(--wine-700);
+  }
+
   /* Checkbox: the same two-pixel frame as a text input; ticked, it fills with
      night blue and shows a pixel tick in snow. A real <input>, so the keyboard,
      forms and screen readers treat it as a checkbox. */
@@ -630,6 +653,11 @@ a,
 }
 .hut-sprite[data-category="gifts"] {
   background-image: url("/sprites/hut-gifts.png");
+}
+/* A free plot: the single-frame plot sprite at the same ×3. */
+.hut-sprite[data-category="free"] {
+  background-image: url("/sprites/free-plot.png");
+  background-size: 48px 48px;
 }
 
 /* Map key: the same sprites at ×2, first frame only (no twinkle). */

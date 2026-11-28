@@ -137,7 +137,8 @@ export function DemoAccounts({ accounts }: { accounts: DemoAccount[] }) {
   );
 }
 
-export function SignUpForm({ next }: { next: string | null }) {
+/** askMarketing: false where a market asks for its own marketing consent on the same page (the plot application). */
+export function SignUpForm({ next, askMarketing = true }: { next: string | null; askMarketing?: boolean }) {
   const { state, errors, pending, formAction, onSubmit, formRef, messageRef } = useAuthForm(signUp, signUpSchema);
 
   if (state.notice) {
@@ -198,12 +199,14 @@ export function SignUpForm({ next }: { next: string | null }) {
             </>
           }
         />
-        <Checkbox
-          name="marketing"
-          defaultChecked={state.ticked?.marketing}
-          label="Send me news about the market by email (optional)"
-          hint="You can change this at any time on the My data page."
-        />
+        {askMarketing ? (
+          <Checkbox
+            name="marketing"
+            defaultChecked={state.ticked?.marketing}
+            label="Send me news about the market by email (optional)"
+            hint="You can change this at any time on the My data page."
+          />
+        ) : null}
       </fieldset>
       <Submit pending={pending} idle="Create account" busy="Creating your account…" />
     </form>

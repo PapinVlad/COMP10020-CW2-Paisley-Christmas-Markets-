@@ -194,3 +194,43 @@ describe("an admin", () => {
     expect(data).toEqual([{ id: bobAppId }]);
   });
 });
+
+describe("the database and the form agree (lib/applications/schema.ts)", () => {
+  // Every value the form accepts at its limits must be accepted by the
+  // database too, and one step past the limit refused: the two rule sets mirror each other.
+  async function tryInsert(overrides: Record<string, unknown>) {
+    const { data, error } = await bob.client
+      .from("applications")
+      .insert(application(market.marketId, market.freePlots[1].id, bob.id, overrides))
+      .select("id")
+      .maybeSingle();
+    if (data) await admin.client.from("applications").delete().eq("id", data.id);
+    return error;
+  }
+
+  it.each(["0141 496 0000", "(0141) 496 0000", "+44 7700 900123", "07700-900123", "0141496"])(
+    "accepts the phone number %s",
+    async (phone) => {
+      expect(await tryInsert({ phone })).toBeNull();
+    },
+  );
+
+  it("accepts every field at its maximum", async () => {
+    const error = await tryInsert({
+      business_name: "x".repeat(80),
+      contact_name: "x".repeat(80),
+      products: Array.from({ length: 12 }, (_, i) => `${i}`.padEnd(60, "x")),
+      description: "x".repeat(1000),
+    });
+    expect(error).toBeNull();
+  });
+
+  it.each([
+    { business_name: "x".repeat(81) },
+    { contact_name: "x".repeat(81) },
+    { products: Array.from({ length: 13 }, (_, i) => `Product ${i}`) },
+    { phone: "12345" },
+  ])("refuses one step past the limit: %j", async (overrides) => {
+    expect((await tryInsert(overrides))?.code).toBe(PG.checkViolation);
+  });
+});

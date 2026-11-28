@@ -16,10 +16,12 @@ const routes = [
   { path: `/${market}/events`, heading: "What's on" },
   { path: `/${market}/faq`, heading: "Frequently asked questions" },
   { path: `/${market}/traders`, heading: "For traders" },
-  { path: `/${market}/apply/A7`, heading: "Apply for plot A7" },
+  // a free plot in the seed data (the form itself is covered in apply.spec.ts)
+  { path: `/${market}/apply/A3`, heading: "Apply for plot A3" },
   { path: `/${otherMarket}`, heading: "Winter Lights" },
   { path: "/login", heading: "Sign in" },
-  { path: "/trader", heading: "My applications" },
+  // needs an account since Iteration 3: signed out, it leads to sign-in
+  { path: "/trader", heading: "Sign in" },
   { path: "/trader/stall", heading: "My stall" },
   { path: "/account", heading: "My data" },
   { path: "/admin", heading: "Admin overview" },

@@ -1,7 +1,8 @@
 import type { ReactNode } from "react";
 
 type PageIntroProps = {
-  title: string;
+  /** A string, or withNums(...) when it holds a plot code or figures (see components/ui/num). */
+  title: ReactNode;
   children?: ReactNode;
 };
 

@@ -2,12 +2,13 @@
 
 import { useActionState, useEffect, useRef, useState, type FormEvent } from "react";
 import type { z } from "zod";
-import type { AuthFormState } from "@/lib/auth/actions";
 import { fieldErrorsOf, type FieldErrors } from "@/lib/auth/schemas";
 
-type Action = (prev: AuthFormState, form: FormData) => Promise<AuthFormState>;
+type FormState = { fieldErrors?: FieldErrors };
+type Action<S extends FormState> = (prev: S, form: FormData) => Promise<S>;
 
-const initialState: AuthFormState = {};
+/** The state before the first submit; one shared object, so "no answer yet" is an identity check. */
+const EMPTY: FormState = {};
 
 /**
  * Wires a form to its Server Action and its zod schema.
@@ -21,11 +22,14 @@ const initialState: AuthFormState = {};
  * - Without JavaScript the form still posts to the action and the page
  *   shows the same errors.
  */
-export function useAuthForm(action: Action, schema: z.ZodType) {
-  const [state, formAction, pending] = useActionState(action, initialState);
+export function useAuthForm<S extends FormState>(action: Action<S>, schema: z.ZodType) {
+  const [state, formAction, pending] = useActionState(
+    action as unknown as (prev: Awaited<S>, form: FormData) => Promise<Awaited<S>>,
+    EMPTY as Awaited<S>,
+  );
   // Browser-side errors belong to the server answer they were found after;
   // a newer answer from the server replaces them.
-  const [client, setClient] = useState<{ after: AuthFormState; errors: FieldErrors } | null>(null);
+  const [client, setClient] = useState<{ after: FormState; errors: FieldErrors } | null>(null);
   const formRef = useRef<HTMLFormElement>(null);
   const messageRef = useRef<HTMLDivElement>(null);
 
@@ -42,16 +46,18 @@ export function useAuthForm(action: Action, schema: z.ZodType) {
     const found = fieldErrorsOf(result.error);
     setClient({ after: state, errors: found });
     const first = Object.keys(found)[0];
-    const field = first ? form.elements.namedItem(first) : null;
+    const named = first ? form.elements.namedItem(first) : null;
+    // a radio group comes back as a RadioNodeList: focus its first radio
+    const field = named instanceof RadioNodeList ? named[0] : named;
     // after React has rendered the error, so it is announced with the field
     if (field instanceof HTMLElement) requestAnimationFrame(() => field.focus());
   }
 
   // A new answer from the server: move focus to its message, or to the first invalid field.
   useEffect(() => {
-    if (state === initialState) return;
+    if (state === EMPTY) return;
     if (messageRef.current) messageRef.current.focus();
-    else formRef.current?.querySelector<HTMLElement>('[aria-invalid="true"]')?.focus();
+    else formRef.current?.querySelector<HTMLElement>('[aria-invalid="true"], [data-invalid] input')?.focus();
   }, [state]);
 
   return { state, errors, pending, formAction, onSubmit, formRef, messageRef };

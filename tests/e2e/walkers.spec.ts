@@ -38,7 +38,7 @@ test.describe("walking visitors on the map", () => {
     // The off-screen observer reports asynchronously: wait until it has seen the map.
     await expect(walkers(page)).not.toHaveAttribute("data-offscreen");
     expect(await playState(page)).toBe("running");
-    await page.getByRole("button", { name: "Pause animations" }).click();
+    await page.locator("section[aria-labelledby=hero-title]").getByRole("button", { name: "Pause animations" }).click();
     await expect.poll(() => playState(page)).toBe("paused");
     const frozen = await position(page);
     await page.waitForTimeout(1_500);

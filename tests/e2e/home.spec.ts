@@ -90,9 +90,9 @@ test.describe("market home page", () => {
   });
 
   test("animations can be paused, and the choice is remembered", async ({ page }) => {
-    const toggle = page.getByRole("button", { name: "Pause animations" });
+    const toggle = page.locator("section[aria-labelledby=hero-title]").getByRole("button", { name: "Pause animations" });
     await toggle.click();
-    await expect(page.getByRole("button", { name: "Play animations" })).toHaveAttribute("aria-pressed", "true");
+    await expect(page.locator("section[aria-labelledby=hero-title]").getByRole("button", { name: "Play animations" })).toHaveAttribute("aria-pressed", "true");
     await expect(page.locator("html")).toHaveAttribute("data-motion", "paused");
     await page.reload();
     await expect(page.locator("html")).toHaveAttribute("data-motion", "paused");

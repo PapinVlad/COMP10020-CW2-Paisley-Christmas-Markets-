@@ -100,9 +100,9 @@ test("the demo trader sees their data but cannot delete the shared account", asy
   await expectNoSeriousA11yViolations(page);
 });
 
-test("a trader sees, exports and changes their data, then deletes everything", async ({ page }, testInfo) => {
+test("a trader sees, exports and changes their data, then deletes everything", async ({ page }) => {
   await signIn(page, world.email, world.password);
-  const width = testInfo.project.name === "mobile" ? 375 : 1280;
+  const width = page.viewportSize()!.width;
 
   // What is shown
   await expect(page.locator("#account").getByText(world.email, { exact: true })).toBeVisible();
@@ -147,7 +147,8 @@ test("a trader sees, exports and changes their data, then deletes everything", a
   await expect(page.getByText("That is not the email address of this account")).toBeVisible();
   await page.getByLabel("Type your email address to confirm").fill(world.email);
   await page.getByRole("button", { name: "Delete my account and data" }).click();
-  await expect(page).toHaveURL(/\/account\/deleted$/);
+  // deleting signs out everywhere and calls the Auth admin API: allow it more time under a loaded test run
+  await expect(page).toHaveURL(/\/account\/deleted$/, { timeout: 15_000 });
   await expect(page.getByRole("heading", { level: 1, name: "Your account is deleted" })).toBeVisible();
   await page.screenshot({ path: `docs/screenshots/account-deleted-${width}.png`, fullPage: true });
 

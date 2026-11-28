@@ -59,12 +59,21 @@ export const metadata: Metadata = {
  * - app/[market]/layout.tsx for a market's public pages
  * - app/(platform)/layout.tsx for shared pages (sign-in, trader, account, admin, legal)
  */
+/** Reads the Pause animations choice (components/hero/motion-toggle.tsx) and applies it at once. */
+const MOTION_SCRIPT = `try{if(localStorage.getItem("markthalle:motion")==="paused")document.documentElement.dataset.motion="paused"}catch(e){}`;
+
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="en-GB"
       className={`${displayFont.variable} ${pixelFont.variable} ${bodyFont.variable} h-full antialiased`}
+      // the script below sets data-motion before React loads, so React must not complain about it
+      suppressHydrationWarning
     >
+      <head>
+        {/* WCAG 2.2.2: a visitor who paused animations stays paused on every page, from the first frame. */}
+        <script dangerouslySetInnerHTML={{ __html: MOTION_SCRIPT }} />
+      </head>
       <body className="flex min-h-full flex-col font-sans">
         <a
           href="#main"

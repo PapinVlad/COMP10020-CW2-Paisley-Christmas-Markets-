@@ -2,6 +2,7 @@ import Link from "next/link";
 import { Suspense, type ReactNode } from "react";
 import { AccountNav } from "@/components/account-nav";
 import { Garland } from "@/components/garland";
+import { MotionToggle } from "@/components/hero/motion-toggle";
 import { MainNav } from "@/components/main-nav";
 import { MobileMenu } from "@/components/mobile-menu";
 import { NavList, type NavListProps } from "@/components/nav-list";
@@ -91,7 +92,11 @@ export function SiteFooter({ children, closing }: { children: ReactNode; closing
     <footer className="on-night border-t-8 border-wood-900 bg-night-800 text-snow-50">
       <div className="mx-auto grid max-w-6xl gap-10 px-4 py-10 sm:grid-cols-2 lg:grid-cols-3">{children}</div>
       <div className="border-t-2 border-night-600">
-        <p className="mx-auto max-w-6xl px-4 py-4 text-base">{closing}</p>
+        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-x-6 gap-y-2 px-4 py-4">
+          <p className="text-base">{closing}</p>
+          {/* the garland and the map's walkers move on every page, so every page can stop them */}
+          <MotionToggle />
+        </div>
       </div>
     </footer>
   );

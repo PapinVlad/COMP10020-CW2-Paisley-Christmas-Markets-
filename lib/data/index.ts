@@ -54,11 +54,11 @@ export async function getMarketBySlug(slug: string): Promise<Market | null> {
 export async function getMarketPlots(market: Pick<Market, "id" | "slug">): Promise<PlotWithStall[]> {
   "use cache";
   cacheTag(`market:${market.slug}`);
-  const [plots, stalls] = await Promise.all([
-    parsed(plotRowSchema, "plots", market.id),
-    parsed(stallRowSchema, "stalls", market.id),
-  ]);
-  return joinPlotsWithStalls(plots.map(toPlot), stalls.map(toStall));
+  const { plots, stalls } = await source().plotsWithStalls(market.id);
+  return joinPlotsWithStalls(
+    z.array(plotRowSchema).parse(plots).map(toPlot),
+    z.array(stallRowSchema).parse(stalls).map(toStall),
+  );
 }
 
 /** FAQs sorted by audience (visitors first), then by sort order. */

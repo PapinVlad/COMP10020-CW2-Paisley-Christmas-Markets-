@@ -42,3 +42,18 @@ describe("Supabase data source", () => {
     expect(() => joinPlotsWithStalls(plots, stalls)).not.toThrow();
   });
 });
+
+describe("plotsWithStalls: one snapshot from the real database", () => {
+  it.each(db.markets.map((m) => m.slug))("%s: plots with embedded stalls match the mock and join cleanly", async (slug) => {
+    const mock = db.markets.find((m) => m.slug === slug)!;
+    const { plots, stalls } = await source.plotsWithStalls(seedUuid(mock.id));
+    expect(plots).toHaveLength(db.plots.filter((p) => p.market_id === mock.id).length);
+    expect(stalls).toHaveLength(db.stalls.filter((s) => s.market_id === mock.id).length);
+    expect(() =>
+      joinPlotsWithStalls(
+        plots.map((r) => toPlot(plotRowSchema.parse(r))),
+        stalls.map((r) => toStall(stallRowSchema.parse(r))),
+      ),
+    ).not.toThrow();
+  });
+});

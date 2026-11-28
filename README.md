@@ -53,7 +53,8 @@ npm run dev                        # http://localhost:3000 → redirects to the 
 
 - Every market's public pages live under its slug: `/paisley`, `/paisley/stalls`, `/paisley/visit`, `/paisley/faq`, `/paisley/traders`, `/paisley/apply/A3`. The second demo market, `/winter-lights`, uses the same pages with its own data and theme.
 - `/` redirects to the market set in `DEFAULT_MARKET_SLUG`.
-- Shared pages: `/login`, `/trader` (My applications), `/account` (My data: view, export, delete), `/admin` (`/admin/applications`, `/admin/content`), `/privacy`.
+- More market pages: `/paisley/events` (What's on), `/paisley/stalls/<stall>` (a stall's page, with "Find it on the map").
+- Shared pages: `/login`, `/trader` (My applications), `/trader/stall` (My stall), `/account` (My data: view, export, delete), `/admin` (`/admin/applications`, `/admin/content`), `/privacy`, `/accessibility`.
 
 ## Scripts
 
@@ -75,7 +76,7 @@ Tests write only throwaway users and markets (`e2e-…`, `rls-…`) and delete t
 
 ## Test results
 
-Last full run, 28 November 2026: `npm run check` passed (276 unit tests), `npm run test:rls` 93/93, `npm run test:e2e` 222 passed and 2 skipped (desktop and mobile, axe clean). Lighthouse accessibility: 100 on the home, stalls, visit, FAQ, traders, sign-in, apply and privacy pages and on the second market.
+Last full run, 28 November 2026: `npm run check` passed (283 unit tests), `npm run test:rls` 101/101, `npm run test:e2e` 242 passed and 2 skipped (desktop and mobile, axe clean; specs that write run after the read-only ones). Lighthouse accessibility: 100 on the home, stalls, visit, FAQ, traders, sign-in, apply and privacy pages and on the second market.
 
 ## Credits
 

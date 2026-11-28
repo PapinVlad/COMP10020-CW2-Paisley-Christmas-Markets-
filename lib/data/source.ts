@@ -12,6 +12,12 @@ export interface DataSource {
   readonly name: "mock" | "supabase";
   /** All rows of a collection, optionally only those of one market. */
   rows(collection: Collection, marketId?: string): Promise<unknown[]>;
+  /**
+   * A market's plots and their stalls, read together in ONE snapshot. Two
+   * separate reads could straddle an approval (plot read free, stall read
+   * present) and make the strict join fail the whole page.
+   */
+  plotsWithStalls(marketId: string): Promise<{ plots: unknown[]; stalls: unknown[] }>;
 }
 
 const dataSourceSchema = z.enum(["mock", "supabase"]).default("mock");

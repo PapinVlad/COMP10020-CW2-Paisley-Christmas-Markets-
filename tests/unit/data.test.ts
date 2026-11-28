@@ -234,3 +234,48 @@ describe("createSupabaseSource", () => {
     );
   });
 });
+
+describe("plots and stalls are read in one snapshot (bug: two reads could straddle an approval)", () => {
+  it("the Supabase source reads a market's plots with their stalls in a single request", async () => {
+    const tables: string[] = [];
+    const selects: string[] = [];
+    const rows = [
+      { id: "p1", market_id: "m", code: "A1", status: "occupied", stalls: { id: "s1", plot_id: "p1", market_id: "m" } },
+      { id: "p2", market_id: "m", code: "A2", status: "free", stalls: null },
+      { id: "p3", market_id: "m", code: "A3", status: "occupied", stalls: [{ id: "s3", plot_id: "p3", market_id: "m" }] },
+    ];
+    const query = {
+      eq() {
+        return query;
+      },
+      then(resolve: (r: { data: unknown[]; error: null }) => unknown) {
+        return Promise.resolve({ data: rows, error: null }).then(resolve);
+      },
+    };
+    const client = {
+      from(table: string) {
+        tables.push(table);
+        return {
+          select(columns: string) {
+            selects.push(columns);
+            return query;
+          },
+        };
+      },
+    } as unknown as SupabaseClient;
+
+    const result = await createSupabaseSource(() => client).plotsWithStalls("m");
+    expect(tables).toEqual(["plots"]);
+    expect(selects[0]).toContain("stalls(");
+    expect(result.plots.map((p) => (p as { id: string }).id)).toEqual(["p1", "p2", "p3"]);
+    expect(result.plots.every((p) => !("stalls" in (p as object)))).toBe(true);
+    expect(result.stalls.map((s) => (s as { id: string }).id)).toEqual(["s1", "s3"]);
+  });
+
+  it("the mock source gives the same shape", async () => {
+    const paisley = db.markets.find((m) => m.slug === "paisley")!;
+    const result = await createMockSource().plotsWithStalls(paisley.id);
+    expect(result.plots).toHaveLength(24);
+    expect(result.stalls).toHaveLength(14);
+  });
+});

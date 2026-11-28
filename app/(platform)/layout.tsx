@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Container, FooterColumn, SiteFooter, SiteHeader, SiteMain } from "@/components/site-chrome";
 import { site } from "@/lib/site";
+import { getDefaultMarketSlug } from "@/lib/markets/slug";
 
 /**
  * Layout for pages shared by all markets: sign-in, trader area, account,
@@ -10,7 +11,8 @@ import { site } from "@/lib/site";
 export default function PlatformLayout({ children }: LayoutProps<"/">) {
   return (
     <>
-      <SiteHeader brandHref="/" brandLabel={site.name} nav={[]} account="full" />
+      {/* straight to the default market: "/" is only a redirect, which link prefetching handles badly */}
+      <SiteHeader brandHref={`/${getDefaultMarketSlug()}`} brandLabel={site.name} nav={[]} account="full" />
       <SiteMain>
         <Container>{children}</Container>
       </SiteMain>

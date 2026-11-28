@@ -89,6 +89,11 @@ export default async function TraderPage({ searchParams }: PageProps<"/trader">)
               <Link href={`${marketPaths(a.market.slug).home}#map`} className="inline-flex min-h-11 items-center underline underline-offset-4 hover:text-wood-700">
                 {a.status === "withdrawn" || a.status === "rejected" ? `Apply for another plot at ${a.market.name}` : `See the market map`}
               </Link>
+              {a.status === "approved" ? (
+                <Link href="/trader/stall" className="inline-flex min-h-11 items-center font-bold underline underline-offset-4 hover:text-wood-700">
+                  Edit your stall
+                </Link>
+              ) : null}
             </p>
             {a.status === "pending" ? <WithdrawButton id={a.id} plotCode={a.plotCode} /> : null}
           </li>

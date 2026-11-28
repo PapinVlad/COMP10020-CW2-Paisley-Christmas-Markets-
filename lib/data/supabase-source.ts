@@ -33,5 +33,19 @@ export function createSupabaseSource(supabase: () => SupabaseClient = anonClient
       if (error) throw new Error(`Supabase: could not read ${collection}: ${error.message}`);
       return data ?? [];
     },
+    // one request = one snapshot: the plots with their stall embedded (PostgREST resource embedding)
+    async plotsWithStalls(marketId: string) {
+      const { data, error } = await supabase().from("plots").select("*, stalls(*)").eq("market_id", marketId);
+      if (error) throw new Error(`Supabase: could not read plots: ${error.message}`);
+      const plots: unknown[] = [];
+      const stalls: unknown[] = [];
+      for (const row of (data ?? []) as Record<string, unknown>[]) {
+        const { stalls: embedded, ...plot } = row;
+        plots.push(plot);
+        // one stall per plot (unique plot_id), so PostgREST may send an object or a one-item array
+        for (const stall of Array.isArray(embedded) ? embedded : embedded ? [embedded] : []) stalls.push(stall);
+      }
+      return { plots, stalls };
+    },
   };
 }

@@ -41,7 +41,13 @@ export function OpenStatus({ timezone, startsOn, endsOn, openingHours, tone = "n
           <span>{withNums(status.label)}</span>
         </>
       ) : (
-        <span className="opacity-0">Checking opening hours</span>
+        <>
+          <span className="opacity-0">Checking opening hours</span>
+          {/* without JavaScript the live status never comes: point to the hours instead */}
+          <noscript>
+            <span>See the opening hours below</span>
+          </noscript>
+        </>
       )}
     </p>
   );

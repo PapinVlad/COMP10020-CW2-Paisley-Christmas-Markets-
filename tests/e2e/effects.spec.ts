@@ -8,7 +8,7 @@ const market = process.env.DEFAULT_MARKET_SLUG ?? "paisley";
 test.describe("with motion", () => {
   test.use({ reducedMotion: "no-preference" });
 
-  test("snow falls over the hero sky, drawn at a whole-number scale", async ({ page }, testInfo) => {
+  test("snow falls over the hero sky, drawn at a whole-number scale", async ({ page }) => {
     await page.goto(`/${market}`);
     const snow = page.getByTestId("snowfall");
     await expect(snow).toHaveAttribute("aria-hidden", "true");
@@ -28,14 +28,14 @@ test.describe("with motion", () => {
       .toBeGreaterThan(50);
     const scale = await snow.evaluate((c: HTMLCanvasElement) => c.getBoundingClientRect().width / c.width);
     expect(Number.isInteger(Math.round(scale * 1000) / 1000)).toBe(true);
-    await page.screenshot({ path: `docs/screenshots/hero-snow-${testInfo.project.name === "mobile" ? 375 : 1280}.png` });
+    await page.screenshot({ path: `docs/screenshots/hero-snow-${page.viewportSize()!.width}.png` });
   });
 
   test("Pause animations hides the snow", async ({ page }) => {
     await page.goto(`/${market}`);
     const snow = page.getByTestId("snowfall");
     await expect.poll(async () => snow.evaluate((c: HTMLCanvasElement) => c.width), { timeout: 10_000 }).toBeGreaterThan(0);
-    await page.getByRole("button", { name: /Pause animations/i }).click();
+    await page.locator("section[aria-labelledby=hero-title]").getByRole("button", { name: /Pause animations/i }).click();
     await expect(snow).toHaveCSS("opacity", "0");
   });
 

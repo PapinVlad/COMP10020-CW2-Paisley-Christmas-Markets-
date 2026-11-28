@@ -15,11 +15,17 @@ import type { Collection, DataSource } from "@/lib/data/source";
  * Either way the rows are filtered here as well, so both paths return the same data.
  */
 export function createMockSource(baseUrl = process.env.MOCK_API_URL): DataSource {
+  const rows = async (collection: Collection, marketId?: string) => {
+    const all = baseUrl ? await fetchRows(baseUrl, collection, marketId) : (db[collection] as unknown[]);
+    return marketId ? all.filter((row) => (row as { market_id?: string }).market_id === marketId) : all;
+  };
   return {
     name: "mock",
-    async rows(collection: Collection, marketId?: string) {
-      const all = baseUrl ? await fetchRows(baseUrl, collection, marketId) : (db[collection] as unknown[]);
-      return marketId ? all.filter((row) => (row as { market_id?: string }).market_id === marketId) : all;
+    rows,
+    // the mock never changes while it is read, so two reads are one snapshot
+    async plotsWithStalls(marketId: string) {
+      const [plots, stalls] = await Promise.all([rows("plots", marketId), rows("stalls", marketId)]);
+      return { plots, stalls };
     },
   };
 }

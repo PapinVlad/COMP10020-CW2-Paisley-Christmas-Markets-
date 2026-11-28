@@ -787,3 +787,72 @@ a,
 .disclosure[open] .disclosure-hint::after {
   content: "Hide";
 }
+
+/* A hut's name tag on hover and keyboard focus: what it is without opening it. The button's
+   aria-label already says it, so this is for sighted visitors; body face, so names read exactly. */
+.map-plot[data-name]::after {
+  content: attr(data-name);
+  position: absolute;
+  bottom: 100%;
+  left: 50%;
+  translate: -50% -4px;
+  display: none;
+  width: max-content;
+  max-width: 14rem;
+  padding: 0.125rem 0.5rem;
+  background: var(--snow-50);
+  color: var(--night-950);
+  font-family: var(--font-body);
+  font-size: 1rem;
+  font-weight: 700;
+  line-height: 1.3;
+  white-space: normal;
+  text-align: center;
+  box-shadow:
+    0 -2px 0 0 var(--night-950),
+    0 2px 0 0 var(--night-950),
+    -2px 0 0 0 var(--night-950),
+    2px 0 0 0 var(--night-950);
+  pointer-events: none;
+  z-index: 100;
+}
+.map-plot[data-name]:focus-visible::after {
+  display: block;
+}
+@media (hover: hover) and (pointer: fine) {
+  .map-plot[data-name]:hover::after {
+    display: block;
+  }
+}
+.map-plot:focus-visible,
+.map-plot:hover {
+  z-index: 99 !important; /* the tag sits above the huts in the row behind */
+}
+
+/* No lone last word in prose (the detector's "stragglers"). */
+p,
+li,
+dd {
+  text-wrap: pretty;
+}
+
+/* The stall page's hut, at ×6 (two 16 px frames per sheet; the first is shown). */
+.hut-sprite-lg {
+  width: 96px;
+  height: 96px;
+  background-size: 192px 96px;
+}
+
+/* "Find it on the map" (#plot-A1): the hut scrolls into view with room above for its name tag,
+   which stays shown, and a gold ring marks it. Works without JavaScript. */
+.map-plot {
+  scroll-margin: 8rem 2rem;
+}
+.map-plot:target {
+  outline: 3px solid var(--gold-500);
+  outline-offset: 3px;
+  z-index: 99 !important;
+}
+.map-plot[data-name]:target::after {
+  display: block;
+}

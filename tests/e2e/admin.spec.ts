@@ -105,8 +105,8 @@ test.afterAll(async () => {
 });
 
 /** Report screenshots: docs/screenshots/admin-<name>-<width>.png */
-const shot = (page: Page, name: string, project: string) =>
-  page.screenshot({ path: `docs/screenshots/admin-${name}-${project === "mobile" ? 375 : 1280}.png`, fullPage: true });
+const shot = (page: Page, name: string) =>
+  page.screenshot({ path: `docs/screenshots/admin-${name}-${page.viewportSize()!.width}.png`, fullPage: true });
 
 async function signIn(page: Page, email: string, password: string, next: string) {
   await page.goto(`/login?next=${encodeURIComponent(next)}`);
@@ -123,11 +123,11 @@ test("the admin area is for organisers only", async ({ page }) => {
 
   await signIn(page, trader.email, trader.password, "/trader");
   await page.goto("/admin");
-  await expect(page.getByRole("heading", { level: 1, name: "Page not found" })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1, name: /This stall hasn.t been built yet/ })).toBeVisible();
   await expect(page.getByRole("navigation", { name: "Admin" })).toHaveCount(0);
 });
 
-test("an organiser approves an application and the stall appears on the map", async ({ page }, testInfo) => {
+test("an organiser approves an application and the stall appears on the map", async ({ page }) => {
   await signIn(page, organiser.email, organiser.password, "/admin");
   const admin_nav = page.getByRole("navigation", { name: "Admin" });
   await expect(admin_nav.getByRole("link", { name: "Overview" })).toHaveAttribute("aria-current", "page");
@@ -136,12 +136,12 @@ test("an organiser approves an application and the stall appears on the map", as
   const row = page.getByRole("row").filter({ hasText: world.name });
   await expect(row).toContainText("3 to review");
   await expectNoSeriousA11yViolations(page);
-  await shot(page, "overview", testInfo.project.name);
+  await shot(page, "overview");
   await row.getByRole("link", { name: "3 to review" }).click();
   await expect(page).toHaveURL(new RegExp(`/admin/applications\\?status=pending&market=${world.slug}$`));
   await expect(page.getByRole("status").filter({ hasText: `3 applications waiting for a decision at ${world.name}.` })).toBeVisible();
   await expectNoSeriousA11yViolations(page);
-  await shot(page, "queue", testInfo.project.name);
+  await shot(page, "queue");
 
   // The application, with the rival for the same plot pointed out.
   await page.getByRole("link", { name: "E2E Approved Bakery" }).click();
@@ -153,7 +153,7 @@ test("an organiser approves an application and the stall appears on the map", as
   const approveSection = page.locator("section", { has: page.getByRole("heading", { name: "Approve" }) });
   await expect(approveSection.getByRole("listitem")).toHaveText(["E2E Rival Cocoa"]);
   await expectNoSeriousA11yViolations(page);
-  await shot(page, "application", testInfo.project.name);
+  await shot(page, "application");
 
   await page.getByLabel("Note to the trader").fill("Welcome to the market!");
   await page.getByRole("button", { name: "Approve and create the stall" }).click();
@@ -165,14 +165,14 @@ test("an organiser approves an application and the stall appears on the map", as
   await expect(done.getByRole("link", { name: "Next waiting: E2E Rejected Candles, plot A2" })).toBeVisible();
   await expect(done).toBeVisible();
   await expect(done).toBeFocused();
-  await shot(page, "approved", testInfo.project.name);
+  await shot(page, "approved");
 
   // The public map shows the new stall at once (the market's cache was expired).
   await page.goto(`/${world.slug}`);
   const stall = page.getByRole("button", { name: "Plot A1: food, E2E Approved Bakery" });
   await expect(stall).toBeVisible();
   await stall.scrollIntoViewIfNeeded();
-  await page.screenshot({ path: `docs/screenshots/admin-map-after-approval-${testInfo.project.name === "mobile" ? 375 : 1280}.png` });
+  await page.screenshot({ path: `docs/screenshots/admin-map-after-approval-${page.viewportSize()!.width}.png` });
 
   // The rival was rejected automatically, with a note; the trader's note was kept.
   const { data } = await admin.from("applications").select("id, status, admin_note").in("id", [world.winner, world.rival]);
@@ -201,7 +201,7 @@ test("rejecting needs a reason the trader will see", async ({ page }) => {
   expect(data).toEqual({ status: "rejected", admin_note: "We already have enough candle stalls this season." });
 });
 
-test("an organiser edits an FAQ and adds one, and both show on the public FAQ", async ({ page }, testInfo) => {
+test("an organiser edits an FAQ and adds one, and both show on the public FAQ", async ({ page }) => {
   await signIn(page, organiser.email, organiser.password, "/admin");
   await page.goto(`/admin/content/faq?market=${world.slug}`);
   await expect(page.getByRole("navigation", { name: "Content sections" }).getByRole("link", { name: "FAQ" })).toHaveAttribute(
@@ -223,14 +223,14 @@ test("an organiser edits an FAQ and adds one, and both show on the public FAQ", 
   await add.getByRole("button", { name: "Add question" }).click();
   await expect(page.getByRole("status").filter({ hasText: "Question added." })).toBeVisible();
   await expectNoSeriousA11yViolations(page);
-  await shot(page, "faq", testInfo.project.name);
+  await shot(page, "faq");
 
   await page.goto(`/${world.slug}/faq`);
   await expect(page.getByText("Yes, next to the bandstand, free of charge.")).toBeAttached();
   await expect(page.getByText("Can I bring my dog?")).toBeVisible();
 });
 
-test("texts, hours and theme are edited with the same rules the site reads", async ({ page }, testInfo) => {
+test("texts, hours and theme are edited with the same rules the site reads", async ({ page }) => {
   await signIn(page, organiser.email, organiser.password, "/admin");
 
   // Texts: a new tagline reaches the public home page.
@@ -259,7 +259,7 @@ test("texts, hours and theme are edited with the same rules the site reads", asy
   await sunday.getByLabel("Closes").fill("09:00");
   await page.getByRole("button", { name: "Save dates and hours" }).click();
   await expect(sunday.getByText("Closing time must be after opening time")).toBeVisible();
-  await shot(page, "hours-error", testInfo.project.name);
+  await shot(page, "hours-error");
   await sunday.getByLabel("Closed").check();
   await page.getByRole("button", { name: "Save dates and hours" }).click();
   await expect(page.getByRole("status").filter({ hasText: "Saved." })).toBeVisible();
@@ -273,5 +273,5 @@ test("texts, hours and theme are edited with the same rules the site reads", asy
   await page.getByRole("button", { name: "Save theme" }).click();
   await expect(page.locator("main").getByRole("alert")).toContainText("Primary button label");
   await expectNoSeriousA11yViolations(page);
-  await shot(page, "theme-contrast-error", testInfo.project.name);
+  await shot(page, "theme-contrast-error");
 });

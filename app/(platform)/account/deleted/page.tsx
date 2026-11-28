@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { PageIntro } from "@/components/page-intro";
 import { ButtonLink } from "@/components/ui/button";
+import { getDefaultMarketSlug } from "@/lib/markets/slug";
 
 export const metadata: Metadata = { title: "Account deleted", robots: { index: false } };
 
@@ -14,7 +15,7 @@ export default function AccountDeletedPage() {
           Thank you for trying the market.
         </p>
       </PageIntro>
-      <ButtonLink href="/">Back to the market</ButtonLink>
+      <ButtonLink href={`/${getDefaultMarketSlug()}`}>Back to the market</ButtonLink>
     </>
   );
 }

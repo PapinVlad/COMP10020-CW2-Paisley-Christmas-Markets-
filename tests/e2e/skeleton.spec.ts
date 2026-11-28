@@ -11,9 +11,9 @@ const otherMarket = "winter-lights";
 const routes = [
   { path: `/${market}`, heading: /.+/ },
   { path: `/${market}/stalls`, heading: "Stalls" },
-  { path: `/${market}/stalls/hot-chestnuts`, heading: "Stall: hot-chestnuts" },
+  { path: `/${market}/stalls/bratwurst-brothers`, heading: "Bratwurst Brothers" },
   { path: `/${market}/visit`, heading: "Plan your visit" },
-  { path: `/${market}/events`, heading: "What's on" },
+  { path: `/${market}/events`, heading: "What’s on" },
   { path: `/${market}/faq`, heading: "Frequently asked questions" },
   { path: `/${market}/traders`, heading: "For traders" },
   // a free plot in the seed data (the form itself is covered in apply.spec.ts)
@@ -22,7 +22,8 @@ const routes = [
   { path: "/login", heading: "Sign in" },
   // needs an account since Iteration 3: signed out, it leads to sign-in
   { path: "/trader", heading: "Sign in" },
-  { path: "/trader/stall", heading: "My stall" },
+  // needs an account since Iteration 5 (covered in my-stall.spec.ts)
+  { path: "/trader/stall", heading: "Sign in" },
   // needs an account since Iteration 5 (covered in account.spec.ts)
   { path: "/account", heading: "Sign in" },
   // organisers only since Iteration 4: signed out, every admin page leads to sign-in
@@ -39,7 +40,8 @@ for (const { path, heading } of routes) {
   test(`${path} renders and has no serious accessibility violations`, async ({ page }) => {
     const errors: string[] = [];
     page.on("console", (msg) => {
-      if (msg.type() === "error") errors.push(msg.text());
+      // with the resource's address, so a failing request can be identified
+      if (msg.type() === "error") errors.push(`${msg.text()} (${msg.location().url})`);
     });
     page.on("pageerror", (err) => errors.push(err.message));
 
@@ -80,7 +82,7 @@ for (const path of [`/${market}/no-such-page`, "/admin/no-such-page"]) {
   test(`unknown URL ${path} shows the not-found page with a 404`, async ({ page }) => {
     const response = await page.goto(path);
     expect(response?.status()).toBe(404);
-    await expect(page.getByRole("heading", { level: 1, name: "Page not found" })).toBeVisible();
+    await expect(page.getByRole("heading", { level: 1, name: /This stall hasn.t been built yet/ })).toBeVisible();
   });
 }
 
@@ -90,7 +92,7 @@ for (const path of [`/${market}/no-such-page`, "/admin/no-such-page"]) {
 // is marked noindex so search engines drop it.
 test("an invalid market slug shows the not-found page and is not indexed", async ({ page }) => {
   await page.goto("/Not_A_Valid_Slug");
-  await expect(page.getByRole("heading", { level: 1, name: "Page not found" })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1, name: /This stall hasn.t been built yet/ })).toBeVisible();
   // Streaming can insert the tag twice; what matters is that it is there.
   await expect(page.locator('meta[name="robots"][content*="noindex"]').first()).toBeAttached();
 });

@@ -27,7 +27,7 @@ test.describe("markets from the data layer", () => {
 
   test("a well-formed but unknown market shows the not-found page and is not indexed", async ({ page }) => {
     await page.goto("/no-such-market");
-    await expect(page.getByRole("heading", { level: 1, name: "Page not found" })).toBeVisible();
+    await expect(page.getByRole("heading", { level: 1, name: /This stall hasn.t been built yet/ })).toBeVisible();
     await expect(page.locator('meta[name="robots"][content*="noindex"]').first()).toBeAttached();
   });
 });

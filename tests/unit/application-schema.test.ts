@@ -92,3 +92,18 @@ describe("splitProducts", () => {
     expect(splitProducts("Stollen\r\n\r\n Lebkuchen \nGlühwein")).toEqual(["Stollen", "Lebkuchen", "Glühwein"]);
   });
 });
+
+describe("stallEditSchema (My stall)", () => {
+  it("keeps the stall's own limits: 400 characters of description, the products rule of the application", async () => {
+    const { stallEditSchema } = await import("@/lib/applications/schema");
+    expect(stallEditSchema.parse({ description: "  Hot chestnuts.  ", products: "Chestnuts\n\nCocoa" })).toEqual({
+      description: "Hot chestnuts.",
+      products: ["Chestnuts", "Cocoa"],
+    });
+    expect(stallEditSchema.safeParse({ description: "x".repeat(400), products: "a" }).success).toBe(true);
+    expect(fieldErrorsOf(stallEditSchema.safeParse({ description: "x".repeat(401), products: "a" }).error!).description).toBe(
+      "Use at most 400 characters",
+    );
+    expect(fieldErrorsOf(stallEditSchema.safeParse({ description: "", products: " \n " }).error!).products).toBe("List at least one product");
+  });
+});

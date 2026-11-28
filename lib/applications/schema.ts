@@ -65,6 +65,17 @@ export const applicationSchema = z.object({
   marketing: ticked,
 });
 
+/**
+ * "My stall": what an approved trader may change. The same products rule as the
+ * application; the description is the stall's, at most 400 characters
+ * (CHECK on public.stalls), not the application's 1000.
+ */
+export const STALL_DESCRIPTION_MAX = 400;
+export const stallEditSchema = z.object({
+  description: z.string().trim().max(STALL_DESCRIPTION_MAX, `Use at most ${STALL_DESCRIPTION_MAX} characters`),
+  products: applicationSchema.shape.products,
+});
+
 export type ApplicationInput = z.input<typeof applicationSchema>;
 export type ApplicationData = z.output<typeof applicationSchema>;
 

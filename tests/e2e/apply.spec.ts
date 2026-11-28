@@ -64,7 +64,7 @@ test.describe("apply for a plot", () => {
     await expect(emailField(page)).toHaveValue(trader.email);
   });
 
-  test("invalid input is caught with messages under the fields, and the whole flow works", async ({ page }, testInfo) => {
+  test("invalid input is caught with messages under the fields, and the whole flow works", async ({ page }) => {
     const trader = await newTrader();
     const code = await plotCode("free");
     await page.goto(`/paisley/apply/${code}`);
@@ -88,7 +88,7 @@ test.describe("apply for a plot", () => {
     }
     await expect(page.getByLabel(/^Business name/)).toBeFocused();
     await expectNoSeriousA11yViolations(page);
-    const width = testInfo.project.name === "mobile" ? 375 : 1280;
+    const width = page.viewportSize()!.width;
     await page.screenshot({ path: `docs/screenshots/apply-errors-${width}.png`, fullPage: true });
 
     // 2. A malformed phone number.
@@ -184,7 +184,7 @@ test.describe("apply for a plot", () => {
     // notFound() inside a streamed page is a "soft" 404 (status 200 + noindex); see PROGRESS "Gotchas".
     for (const path of ["/paisley/apply/Z9", "/paisley/apply/abc", "/no-such-market/apply/A1"]) {
       await page.goto(path);
-      await expect(page.getByRole("heading", { level: 1, name: "Page not found" }), path).toBeVisible();
+      await expect(page.getByRole("heading", { level: 1, name: /This stall hasn.t been built yet/ }), path).toBeVisible();
       await expect(page.locator('meta[name="robots"][content*="noindex"]').first()).toBeAttached();
     }
   });

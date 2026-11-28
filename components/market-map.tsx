@@ -169,6 +169,8 @@ export function MapView({ marketSlug, cols, rows, plots, matches = null }: MapVi
                       className="map-plot"
                       data-kind={plot.stall ? "stall" : "free"}
                       data-category={plot.stall?.category}
+                      data-name={plot.stall ? plot.stall.name : `${plot.code}: free`}
+                      id={`plot-${plot.code}`}
                       data-dim={dim(plot)}
                       style={{
                         gridColumn: `${plot.col + 1} / span ${plot.width}`,
@@ -232,7 +234,8 @@ export function MapView({ marketSlug, cols, rows, plots, matches = null }: MapVi
                   </ul>
                 </div>
                 <div className="flex flex-wrap gap-3">
-                  <ButtonLink href={paths.stall(selected.stall.slug)} variant="plank">
+                  {/* close the modal first: Next keeps the previous page in the DOM, and an open modal would make the next page inert */}
+                  <ButtonLink href={paths.stall(selected.stall.slug)} variant="plank" onClick={() => dialogRef.current?.close()}>
                     Stall page
                   </ButtonLink>
                   <CloseButton onClose={() => dialogRef.current?.close()} />
@@ -245,7 +248,7 @@ export function MapView({ marketSlug, cols, rows, plots, matches = null }: MapVi
                 </h2>
                 <p>Not taken yet. Are you a trader? Claim this spot for the season.</p>
                 <div className="flex flex-wrap gap-3">
-                  <ButtonLink href={paths.apply(selected.code)}>
+                  <ButtonLink href={paths.apply(selected.code)} onClick={() => dialogRef.current?.close()}>
                     Claim plot <Num>{selected.code}</Num>
                   </ButtonLink>
                   <CloseButton onClose={() => dialogRef.current?.close()} />

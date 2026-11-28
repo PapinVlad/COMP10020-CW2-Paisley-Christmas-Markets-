@@ -60,8 +60,8 @@ export const traderInfoSchema = z.object({
   rules: z.array(nonEmpty.max(200)).max(12),
 });
 
-export const marketRowSchema = z
-  .object({
+/** Every column of a market, without the cross-field rules (forms pick from it). */
+export const marketFieldsSchema = z.object({
     id: nonEmpty,
     slug: marketSlugSchema,
     name: nonEmpty.max(80),
@@ -83,8 +83,11 @@ export const marketRowSchema = z
     map_cols: z.int().min(4).max(32),
     map_rows: z.int().min(4).max(32),
     trader_info: traderInfoSchema,
-  })
-  .refine((m) => m.starts_on <= m.ends_on, { message: "The market must end on or after its start date" });
+});
+
+export const marketRowSchema = marketFieldsSchema.refine((m) => m.starts_on <= m.ends_on, {
+  message: "The market must end on or after its start date",
+});
 
 export const plotStatuses = ["free", "occupied", "unavailable"] as const;
 

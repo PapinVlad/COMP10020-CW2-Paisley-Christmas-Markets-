@@ -1,12 +1,24 @@
 import type { Metadata } from "next";
-import { PageIntro } from "@/components/page-intro";
+import { notFound } from "next/navigation";
+import { ContentShell } from "@/components/admin/content-shell";
+import { TextsForm } from "@/components/admin/content-forms";
+import { getMarketForEdit, resolveEditedMarket } from "@/lib/admin/server";
+import { requireAdmin } from "@/lib/auth/session";
 
-export const metadata: Metadata = { title: "Market content" };
+export const metadata: Metadata = { title: "Market content: texts", robots: { index: false } };
+export const instant = false;
 
-export default function Page() {
+const one = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v) ?? null;
+
+/** /admin/content: the market's texts. */
+export default async function ContentTextsPage({ searchParams }: PageProps<"/admin/content">) {
+  await requireAdmin("/admin/content");
+  const { markets, market } = await resolveEditedMarket(one((await searchParams).market));
+  const row = market ? await getMarketForEdit(market.slug) : null;
+  if (!market || !row) notFound();
   return (
-    <PageIntro title="Market content">
-      <p>Edit texts, dates, opening hours, FAQ and theme. Coming in Iteration 4.</p>
-    </PageIntro>
+    <ContentShell markets={markets} market={market} section="texts">
+      <TextsForm key={market.slug} slug={market.slug} texts={row} />
+    </ContentShell>
   );
 }

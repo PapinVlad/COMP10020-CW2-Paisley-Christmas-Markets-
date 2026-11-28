@@ -1,8 +1,9 @@
 import "server-only";
 
+import { notFound, redirect } from "next/navigation";
 import { connection } from "next/server";
 import { createClient } from "@/lib/supabase/server";
-import type { Role } from "@/lib/auth/redirect";
+import { loginPath, type Role } from "@/lib/auth/redirect";
 
 export type CurrentUser = { id: string; email: string | null; role: Role };
 
@@ -27,4 +28,17 @@ export async function getCurrentUser(): Promise<CurrentUser | null> {
     email: typeof data.claims.email === "string" ? data.claims.email : null,
     role: profile?.role === "admin" ? "admin" : "trader",
   };
+}
+
+/**
+ * The guard for every admin page and admin action (layouts alone are not a
+ * security boundary). Signed out → sign in and come back; signed in without
+ * the admin role → 404, so the area is not even confirmed to exist.
+ * RLS enforces the same rule in the database.
+ */
+export async function requireAdmin(returnTo = "/admin"): Promise<CurrentUser> {
+  const user = await getCurrentUser();
+  if (!user) redirect(loginPath(returnTo));
+  if (user.role !== "admin") notFound();
+  return user;
 }

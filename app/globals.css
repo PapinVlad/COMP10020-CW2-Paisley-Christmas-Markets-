@@ -245,6 +245,52 @@ a,
     outline-offset: calc(var(--px) + 3px);
   }
 
+  /* Admin tables: plain rows on snow, a shaded header, figures in tabular numerals.
+     Below 640 px each row becomes a card and every cell shows its column name (data-label). */
+  .admin-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-variant-numeric: tabular-nums;
+  }
+  .admin-table th,
+  .admin-table td {
+    padding: 0.625rem 0.875rem;
+    text-align: left;
+    vertical-align: top;
+    border-bottom: 2px solid var(--snow-200);
+  }
+  .admin-table thead th {
+    background: var(--snow-200);
+    font-family: var(--font-pixel);
+    font-weight: 400;
+    font-size: 1.125rem;
+    border-bottom: 2px solid var(--night-600);
+  }
+  @media (max-width: 639px) {
+    .admin-table thead {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+    }
+    .admin-table tr {
+      display: block;
+      padding: 0.75rem 0;
+      border-bottom: 2px solid var(--night-600);
+    }
+    .admin-table th,
+    .admin-table td {
+      display: block;
+      padding: 0.25rem 0;
+      border: 0;
+    }
+    .admin-table td[data-label]::before {
+      content: attr(data-label) ": ";
+      color: var(--wood-700);
+    }
+  }
+
   /* A radio in a form shown as a sign: a wooden plank until chosen, then lantern gold.
      Driven by :checked, so it needs no JavaScript. */
   .choice-chip:not(:has(input:checked)) {

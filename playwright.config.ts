@@ -39,6 +39,9 @@ export default defineConfig({
   ],
   webServer: {
     command: `npm run build && npx next start -p ${PORT}`,
+    // Like production: the public pages read Supabase, so an admin's change
+    // shows on the map in the same test. Set DATA_SOURCE=mock to test the mock.
+    env: { DATA_SOURCE: process.env.DATA_SOURCE || "supabase" },
     url: baseURL,
     reuseExistingServer: !process.env.CI,
     timeout: 240_000,

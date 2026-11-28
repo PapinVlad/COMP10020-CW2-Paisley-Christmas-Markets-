@@ -24,10 +24,12 @@ const routes = [
   { path: "/trader", heading: "Sign in" },
   { path: "/trader/stall", heading: "My stall" },
   { path: "/account", heading: "My data" },
-  { path: "/admin", heading: "Admin overview" },
-  { path: "/admin/applications", heading: "Applications" },
-  { path: "/admin/applications/123", heading: "Application 123" },
-  { path: "/admin/content", heading: "Market content" },
+  // organisers only since Iteration 4: signed out, every admin page leads to sign-in
+  // (the pages themselves are covered in admin.spec.ts)
+  { path: "/admin", heading: "Sign in" },
+  { path: "/admin/applications", heading: "Sign in" },
+  { path: "/admin/applications/123", heading: "Sign in" },
+  { path: "/admin/content", heading: "Sign in" },
   { path: "/privacy", heading: "Privacy policy" },
   { path: "/accessibility", heading: "Accessibility statement" },
 ];

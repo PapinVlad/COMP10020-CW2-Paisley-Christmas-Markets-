@@ -8,6 +8,7 @@ import { useEffect, useId, useRef, useState, type ReactNode } from "react";
  * - Escape closes the menu and puts focus back on the button.
  * - Following a link closes it.
  * Not a modal: the page behind stays usable, so there is no focus trap.
+ * Shown below xl (1280px).
  */
 export function MobileMenu({ children }: { children: ReactNode }) {
   const [open, setOpen] = useState(false);
@@ -27,7 +28,7 @@ export function MobileMenu({ children }: { children: ReactNode }) {
   }, [open]);
 
   return (
-    <div className="lg:hidden">
+    <div className="xl:hidden">
       <button
         ref={buttonRef}
         type="button"
@@ -45,7 +46,7 @@ export function MobileMenu({ children }: { children: ReactNode }) {
         onClick={(e) => {
           if ((e.target as HTMLElement).closest("a")) setOpen(false);
         }}
-        className="absolute inset-x-0 top-full z-40 border-t-4 border-wood-900 bg-night-800 px-4 pt-4 pb-6 shadow-[0_12px_24px_-8px_color-mix(in_srgb,var(--night-950)_60%,transparent)]"
+        className="absolute inset-x-0 top-full z-40 border-t-4 border-wood-900 bg-night-800 px-4 pt-4 pb-6 border-b-4"
       >
         {children}
       </div>

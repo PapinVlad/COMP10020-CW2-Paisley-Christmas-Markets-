@@ -23,7 +23,8 @@ const routes = [
   // needs an account since Iteration 3: signed out, it leads to sign-in
   { path: "/trader", heading: "Sign in" },
   { path: "/trader/stall", heading: "My stall" },
-  { path: "/account", heading: "My data" },
+  // needs an account since Iteration 5 (covered in account.spec.ts)
+  { path: "/account", heading: "Sign in" },
   // organisers only since Iteration 4: signed out, every admin page leads to sign-in
   // (the pages themselves are covered in admin.spec.ts)
   { path: "/admin", heading: "Sign in" },

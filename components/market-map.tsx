@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useMemo, useRef, useState } from "react";
 import { CategoryChip } from "@/components/category-chip";
 import { MapWalkers } from "@/components/map-walkers";
+import { useLivePlots } from "@/components/map/use-live-plots";
 import { ButtonLink } from "@/components/ui/button";
 import { Num } from "@/components/ui/num";
 import type { PlotWithStall } from "@/lib/data/types";
@@ -13,6 +14,8 @@ import { categoryStyle } from "@/lib/theme/categories";
 
 type MarketMapProps = {
   marketSlug: string;
+  /** The market's database id, to receive live changes. */
+  marketId: string;
   cols: number;
   rows: number;
   plots: PlotWithStall[];
@@ -30,13 +33,27 @@ export function plotLabel(plot: PlotWithStall): string {
  * Stalls are real <button>s in a CSS grid, so the map works by keyboard and
  * screen reader; the list view shows the same plots.
  */
-export function MarketMap({ marketSlug, cols, rows, plots }: MarketMapProps) {
+export function MarketMap({ marketSlug, marketId, cols, rows, plots: initialPlots }: MarketMapProps) {
+  const { plots, announcement, live } = useLivePlots(initialPlots, marketId);
   const [view, setView] = useState<"map" | "list">("map");
   const occupied = plots.filter((p) => p.stall);
   const free = plots.filter((p) => p.status === "free");
 
+  // empty state: a market whose map has not been laid out yet
+  if (plots.length === 0) {
+    return (
+      <p className="max-w-prose" data-live={live ? "on" : "off"}>
+        The map of the market is still being laid out. Stalls and free plots appear here as soon as the organiser adds them.
+      </p>
+    );
+  }
+
   return (
-    <div className="flex flex-col gap-6">
+    <div className="flex flex-col gap-6" data-live={live ? "on" : "off"}>
+      {/* What changed live (Realtime), for screen readers; the map itself shows it. */}
+      <p aria-live="polite" className="sr-only">
+        {announcement}
+      </p>
       <div className="flex flex-wrap items-center gap-2">
         <ViewToggle view={view} onChange={setView} />
         <p className="text-base text-wood-700">
@@ -77,7 +94,7 @@ export function ViewToggle({ view, onChange }: { view: "map" | "list"; onChange:
   );
 }
 
-type MapViewProps = MarketMapProps & {
+type MapViewProps = Omit<MarketMapProps, "marketId"> & {
   /** When set, plots outside it are dimmed (the stall directory's filter). */
   matches?: Set<string> | null;
 };
@@ -88,11 +105,14 @@ type MapViewProps = MarketMapProps & {
  */
 export function MapView({ marketSlug, cols, rows, plots, matches = null }: MapViewProps) {
   const [selected, setSelected] = useState<PlotWithStall | null>(null);
+  // the last opened plot, and a counter so a second click on it plays the sparkle again
+  const [burst, setBurst] = useState<{ plot: PlotWithStall; n: number } | null>(null);
   const dialogRef = useRef<HTMLDialogElement>(null);
   const grid = useMemo(() => layoutMap({ cols, rows }, plots), [cols, rows, plots]);
   const paths = marketPaths(marketSlug);
 
   const open = (plot: PlotWithStall) => {
+    setBurst((b) => ({ plot, n: (b?.n ?? 0) + 1 }));
     setSelected(plot);
     dialogRef.current?.showModal();
   };
@@ -158,6 +178,18 @@ export function MapView({ marketSlug, cols, rows, plots, matches = null }: MapVi
                     />
                   ),
               )}
+              {burst ? (
+                <span
+                  key={burst.n}
+                  aria-hidden="true"
+                  className="map-sparkle"
+                  style={{
+                    gridColumn: `${burst.plot.col + 1} / span ${burst.plot.width}`,
+                    gridRow: `${burst.plot.row + 1} / span ${burst.plot.height}`,
+                    zIndex: rows * 2 + 2,
+                  }}
+                />
+              ) : null}
             </div>
             {/* Visitors strolling the paths: decoration above the huts, never in the way of a click */}
             <MapWalkers grid={grid} />

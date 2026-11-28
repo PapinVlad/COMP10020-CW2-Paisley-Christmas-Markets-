@@ -34,7 +34,7 @@ export default async function StallsPage({ params }: PageProps<"/[market]/stalls
           hut on the map to see its counter.
         </p>
       </PageIntro>
-      <StallDirectory marketSlug={slug} cols={market.map.cols} rows={market.map.rows} plots={plots} />
+      <StallDirectory marketSlug={slug} marketId={market.id} cols={market.map.cols} rows={market.map.rows} plots={plots} />
     </>
   );
 }

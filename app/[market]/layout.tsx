@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { notFound } from "next/navigation";
 import { MarketFooter } from "@/components/market-footer";
 import { SiteHeader, SiteMain } from "@/components/site-chrome";
@@ -30,6 +30,13 @@ export async function generateMetadata({ params }: LayoutProps<"/[market]">): Pr
     title: { default: market.name, template: `%s · ${market.name}` },
     description: market.description,
   };
+}
+
+/** The status bar takes this market's own night blue (its theme can override the default). */
+export async function generateViewport({ params }: LayoutProps<"/[market]">): Promise<Viewport> {
+  const { market: slug } = await params;
+  const market = isValidMarketSlug(slug) ? await getMarketBySlug(slug) : null;
+  return { themeColor: market?.theme.palette["night-800"] ?? "#1e2f57" };
 }
 
 /** Layout for every public page of one market: /[market], /[market]/stalls, ... */

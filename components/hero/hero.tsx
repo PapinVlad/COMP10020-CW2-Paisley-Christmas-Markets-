@@ -4,6 +4,7 @@ import { formatDateRange } from "@/lib/markets/format";
 import { marketPaths } from "@/lib/site";
 import { MotionToggle } from "./motion-toggle";
 import { OpenStatus } from "./open-status";
+import { Snowfall } from "./snowfall";
 import { ARCH_H, ARCH_W, Schwibbogen } from "./schwibbogen";
 
 /**
@@ -15,7 +16,8 @@ export function Hero({ market }: { market: Market }) {
   const paths = marketPaths(market.slug);
   return (
     <section aria-labelledby="hero-title" className="on-night relative overflow-hidden bg-night-800 text-snow-50">
-      <div className="mx-auto flex max-w-6xl flex-col items-center gap-5 px-4 pt-14 text-center">
+      <Snowfall />
+      <div className="relative mx-auto flex max-w-6xl flex-col items-center gap-5 px-4 pt-14 text-center">
         <h1 id="hero-title" className="font-display text-5xl leading-none text-balance text-gold-200 sm:text-7xl">
           {market.heroTitle}
         </h1>

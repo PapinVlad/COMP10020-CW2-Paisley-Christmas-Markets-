@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Atkinson_Hyperlegible, Jacquard_24, Pixelify_Sans } from "next/font/google";
 import { site } from "@/lib/site";
 import "./globals.css";
@@ -32,6 +32,19 @@ const bodyFont = Atkinson_Hyperlegible({
   subsets: ["latin"],
 });
 
+/**
+ * The phone's status bar and browser chrome take the header's night blue
+ * (one value: the site has a single colour scheme). Market pages override it
+ * with their own theme's night blue (app/[market]/layout.tsx).
+ * No maximum-scale or user-scalable: zooming is never disabled; inputs are
+ * 16px or larger instead, so iOS has no reason to zoom into them.
+ */
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  themeColor: "#1e2f57",
+};
+
 export const metadata: Metadata = {
   title: {
     default: site.name,
@@ -52,10 +65,10 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       lang="en-GB"
       className={`${displayFont.variable} ${pixelFont.variable} ${bodyFont.variable} h-full antialiased`}
     >
-      <body className="flex min-h-full flex-col font-sans text-base">
+      <body className="flex min-h-full flex-col font-sans">
         <a
           href="#main"
-          className="sr-only focus:not-sr-only focus:absolute focus:left-2 focus:top-2 focus:z-50 focus:rounded focus:bg-gold focus:px-4 focus:py-2 focus:text-night"
+          className="sr-only focus:not-sr-only focus:absolute focus:left-2 focus:top-2 focus:z-50 focus:bg-gold focus:px-4 focus:py-2 focus:text-night"
         >
           Skip to content
         </a>

@@ -58,7 +58,7 @@ export default async function MarketHomePage({ params }: PageProps<"/[market]">)
         <p className="mb-6 max-w-prose">
           Choose a hut to see what it sells. Free plots are marked with a sign: traders can claim one.
         </p>
-        <MarketMap marketSlug={slug} cols={market.map.cols} rows={market.map.rows} plots={plots} />
+        <MarketMap marketSlug={slug} marketId={market.id} cols={market.map.cols} rows={market.map.rows} plots={plots} />
       </Section>
 
       <Section id="hours" title="Opening hours">

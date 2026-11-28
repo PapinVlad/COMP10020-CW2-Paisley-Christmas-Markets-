@@ -12,6 +12,8 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // Third-party code kept as published (pixelfx, MIT): see vendor/pixelfx/LICENSE.
+    "vendor/**",
   ]),
 ]);
 

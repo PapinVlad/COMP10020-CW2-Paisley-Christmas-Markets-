@@ -32,18 +32,19 @@ type SiteHeaderProps = {
 
 /**
  * Header on a night sky with a garland of string lights along its lower edge.
- * From lg up the links sit in a row; below that they fold into a Menu button.
+ * From xl (1280px) up the links sit in a row; below that they fold into a Menu button
+ * (at 18px, the pixel face's floor, a signed-in market header does not fit in one row at 1024px).
  */
 export function SiteHeader({ brandHref, brandLabel, nav, cta, account = "compact" }: SiteHeaderProps) {
   return (
     <header className="on-night relative z-30 bg-night-800 text-snow-50">
-      <div className="mx-auto flex min-h-16 max-w-6xl items-center justify-between gap-4 px-4 py-2 lg:min-h-20">
+      <div className="mx-auto flex min-h-16 max-w-6xl items-center justify-between gap-4 px-4 py-2 xl:min-h-20">
         <Link href={brandHref} className="inline-flex min-h-11 items-center gap-3">
           <span aria-hidden="true" className="sprite-brand shrink-0" />
           <span className="font-pixel text-lg leading-tight text-balance sm:text-xl">{brandLabel}</span>
         </Link>
 
-        <div className="hidden items-center gap-2 lg:flex">
+        <div className="hidden items-center gap-2 xl:flex">
           {nav.length > 0 ? <Nav items={nav} label="Main" /> : null}
           {cta ? (
             <ButtonLink href={cta.href} className="ml-2">
@@ -90,7 +91,7 @@ export function SiteFooter({ children, closing }: { children: ReactNode; closing
     <footer className="on-night border-t-8 border-wood-900 bg-night-800 text-snow-50">
       <div className="mx-auto grid max-w-6xl gap-10 px-4 py-10 sm:grid-cols-2 lg:grid-cols-3">{children}</div>
       <div className="border-t-2 border-night-600">
-        <p className="mx-auto max-w-6xl px-4 py-4 text-sm">{closing}</p>
+        <p className="mx-auto max-w-6xl px-4 py-4 text-base">{closing}</p>
       </div>
     </footer>
   );

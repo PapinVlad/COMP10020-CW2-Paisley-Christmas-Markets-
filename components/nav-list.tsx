@@ -23,8 +23,8 @@ export function NavList({ items, label, pathname, orientation = "row" }: NavList
               <Link
                 href={item.href}
                 aria-current={active ? "page" : undefined}
-                className={`inline-flex min-h-11 items-center px-3 font-pixel underline-offset-4 hover:underline ${
-                  column ? "w-full text-xl" : "text-base"
+                className={`inline-flex min-h-11 items-center px-3 font-pixel whitespace-nowrap underline-offset-4 hover:underline ${
+                  column ? "w-full text-xl" : "text-lg"
                 } ${active ? "bg-snow-50 text-night-950" : "text-snow-50"}`}
               >
                 {item.label}

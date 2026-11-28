@@ -47,7 +47,7 @@ export function MarketFooter({ market }: { market: Market }) {
           ))}
         </dl>
         {market.openingHours.exceptions.length ? (
-          <p className="text-sm">
+          <p className="text-base">
             Some days differ:{" "}
             <Link href={`${paths.visit}#hours`} className="underline underline-offset-4 hover:text-gold-200">
               see all dates

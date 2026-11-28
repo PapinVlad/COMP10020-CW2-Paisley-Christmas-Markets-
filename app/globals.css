@@ -509,6 +509,12 @@ a,
 .map-plot:focus-visible {
   outline-offset: 0;
 }
+/* The map scrolls sideways on phones: a swipe that reaches its edge stops there,
+   instead of turning into the browser's back/forward gesture or scrolling the page. */
+.market-map {
+  overscroll-behavior-x: contain;
+}
+
 /* Stall directory: huts outside the current filter fade back but stay where they stand (and stay operable). */
 .map-plot[data-dim] {
   opacity: 0.3;
@@ -729,4 +735,55 @@ a,
 }
 .map-key-sprite[data-category="gifts"] {
   background-image: url("/sprites/hut-gifts.png");
+}
+
+/* ---------- pixelfx effects (decorative) ---------- */
+
+/* Falling snow over the hero sky (components/hero/snowfall.tsx): a canvas scaled by a whole number. */
+.snowfall {
+  image-rendering: pixelated;
+  opacity: 0.75; /* behind the text, never brighter than it */
+}
+[data-motion="paused"] .snowfall {
+  opacity: 0; /* the loop stops too; the last frame is hidden rather than frozen mid-air */
+}
+
+/* A sparkle when a stall is opened on the map: pixelfx pickups/collect-burst, recoloured gold,
+   21 frames at 15 fps in one strip (public/sprites/sparkle.png). Played once, over the hut. */
+.map-sparkle {
+  display: none;
+  width: 112px;
+  height: 108px;
+  place-self: center;
+  translate: 0 -10px; /* the burst's centre sits 10 px below the frame's middle */
+  pointer-events: none;
+  background: url("/sprites/sparkle.png") 0 0 / 2352px 108px no-repeat;
+  image-rendering: pixelated;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .map-sparkle {
+    display: block;
+    animation: sparkle-burst 1.4s steps(21) forwards;
+  }
+  [data-motion="paused"] .map-sparkle {
+    display: none;
+  }
+}
+@keyframes sparkle-burst {
+  to {
+    background-position-x: -2352px;
+  }
+}
+
+/* The string lights glow: a soft halo round the bulbs, still (it does not move, so it stays under reduced motion). */
+.garland {
+  filter: drop-shadow(0 0 3px color-mix(in srgb, var(--gold-200) 70%, transparent));
+}
+
+/* A <details> that says it opens: "Show" when closed, "Hide" when open (the triangle is gone with display:flex). */
+.disclosure-hint::after {
+  content: "Show";
+}
+.disclosure[open] .disclosure-hint::after {
+  content: "Hide";
 }

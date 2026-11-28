@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useMemo, useState } from "react";
 import { FreePlotLinks } from "@/components/free-plot-links";
 import { MapView, ViewToggle } from "@/components/market-map";
+import { useLivePlots } from "@/components/map/use-live-plots";
 import { StallCard } from "@/components/stall-card";
 import { Num } from "@/components/ui/num";
 import { TextField } from "@/components/ui/text-field";
@@ -14,6 +15,8 @@ import { categoryStyle, stallCategories } from "@/lib/theme/categories";
 
 type StallDirectoryProps = {
   marketSlug: string;
+  /** The market's database id, to receive live changes. */
+  marketId: string;
   cols: number;
   rows: number;
   plots: PlotWithStall[];
@@ -24,7 +27,8 @@ type StallDirectoryProps = {
  * and a forgiving search. One filter drives both views: on the map the huts
  * that do not match fade back in place; the list shows only the matches.
  */
-export function StallDirectory({ marketSlug, cols, rows, plots }: StallDirectoryProps) {
+export function StallDirectory({ marketSlug, marketId, cols, rows, plots: initialPlots }: StallDirectoryProps) {
+  const { plots, announcement, live } = useLivePlots(initialPlots, marketId);
   const [view, setView] = useState<"map" | "list">("map");
   const [filter, setFilter] = useState<StallFilter>(noFilter);
   const result = useMemo(() => filterDirectory(plots, filter), [plots, filter]);
@@ -35,7 +39,11 @@ export function StallDirectory({ marketSlug, cols, rows, plots }: StallDirectory
   const empty = result.matches.length === 0;
 
   return (
-    <div className="flex flex-col gap-8">
+    <div className="flex flex-col gap-8" data-live={live ? "on" : "off"}>
+      {/* What changed live (Realtime), for screen readers; the map itself shows it. */}
+      <p aria-live="polite" className="sr-only">
+        {announcement}
+      </p>
       <form role="search" aria-label="Find a stall" onSubmit={(e) => e.preventDefault()} className="flex flex-col gap-5">
         <TextField
           label="Search stalls"

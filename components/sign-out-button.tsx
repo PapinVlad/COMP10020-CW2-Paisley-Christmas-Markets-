@@ -14,8 +14,8 @@ export function SignOutButton({ orientation = "row" }: { orientation?: "row" | "
       <input type="hidden" name="from" value={pathname} />
       <button
         type="submit"
-        className={`inline-flex min-h-11 cursor-pointer items-center px-3 font-pixel text-snow-50 underline-offset-4 hover:underline ${
-          orientation === "column" ? "w-full text-xl" : "text-base"
+        className={`inline-flex min-h-11 cursor-pointer items-center px-3 font-pixel whitespace-nowrap text-snow-50 underline-offset-4 hover:underline ${
+          orientation === "column" ? "w-full text-xl" : "text-lg"
         }`}
       >
         Sign out

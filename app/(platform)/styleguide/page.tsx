@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
+import { Garland } from "@/components/garland";
 import { FreePlotCard, StallCard } from "@/components/stall-card";
 import { Button, ButtonLink } from "@/components/ui/button";
 import { PixelHut } from "@/components/ui/pixel-hut";
@@ -245,7 +246,7 @@ export default async function StyleguidePage() {
 
       <Section title="Night surface" intro="The hero and map frame: night sky under a garland of string lights.">
         <div className="on-night relative overflow-hidden bg-night-800 px-6 pt-10 pb-8">
-          <Garland />
+          <Garland id="styleguide-garland" className="absolute inset-x-0 top-2" />
           <p className="font-display text-5xl leading-none text-gold-200 sm:text-7xl">{marketName}</p>
           <p className="mt-3 max-w-prose text-lg text-snow-50">
             {formatDateRange(sample.startsOn, sample.endsOn)} · {sample.venueName}
@@ -279,28 +280,5 @@ function Specimen({ name, note, children }: { name: string; note: string; childr
       {children}
       <p className="max-w-prose text-base text-wood-700">{note}</p>
     </div>
-  );
-}
-
-/**
- * A row of string lights: bulbs hanging from a dark wire. One 8×8 art-pixel
- * tile repeated across the width at ×3, so pixels stay square and whole.
- */
-function Garland() {
-  const s = 3; // scale: one art pixel = 3 CSS pixels
-  return (
-    <svg aria-hidden="true" shapeRendering="crispEdges" className="absolute inset-x-0 top-2 h-6 w-full">
-      <defs>
-        <pattern id="garland-tile" width={16 * s} height={8 * s} patternUnits="userSpaceOnUse">
-          <rect x={0} y={1 * s} width={16 * s} height={s} style={{ fill: "var(--wood-900)" }} />
-          <rect x={3 * s} y={2 * s} width={2 * s} height={s} style={{ fill: "var(--wood-900)" }} />
-          <rect x={2 * s} y={3 * s} width={4 * s} height={3 * s} style={{ fill: "var(--gold-500)" }} />
-          <rect x={3 * s} y={3 * s} width={s} height={s} style={{ fill: "var(--gold-200)" }} />
-          <rect x={11 * s} y={2 * s} width={2 * s} height={s} style={{ fill: "var(--wood-900)" }} />
-          <rect x={10 * s} y={3 * s} width={4 * s} height={3 * s} style={{ fill: "var(--gold-200)" }} />
-        </pattern>
-      </defs>
-      <rect width="100%" height={8 * s} fill="url(#garland-tile)" />
-    </svg>
   );
 }

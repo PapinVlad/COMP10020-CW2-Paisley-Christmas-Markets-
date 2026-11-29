@@ -3,7 +3,7 @@
 Light comes from the top left. Sprites (huts, fir, sign) have a midnight outline;
 ground tiles have none, so they join seamlessly.
 """
-from common import PUBLIC, OUT, blit, check_rows, sprite
+from common import PALETTE, PUBLIC, OUT, blit, check_rows, sprite
 
 # ---------- ground tiles ----------
 
@@ -101,6 +101,7 @@ FIR = [
 
 # ---------- huts ----------
 # R/r = canopy colour and its shade per category; 1/2 = two rows of goods on the counter.
+# 5-8 = the four string-light bulbs under the canopy: red, gold, green, white.
 HUT = [
     "................",
     "..KKKKKKKKKKKK..",
@@ -109,7 +110,7 @@ HUT = [
     "K##############K",
     "K%%%%%%%%%%%%%%K",
     "KKKKKKKKKKKKKKKK",
-    ".KDXDDYDDXDDYDK.",
+    ".KD5DD6DD7DD8DK.",
     ".KWNNNNNNNNNNWK.",
     ".KWN11111111NWK.",
     ".KWN22222222NWK.",
@@ -135,6 +136,25 @@ ROOF = {
     "crafts": ("fir-500", "fir-800"),
     "gifts": ("night-600", "night-800"),
 }
+
+# String-light bulbs, lit and dim: the same pairs as the header garland
+# (components/garland.tsx, GARLAND_BULBS), so the map and the header match.
+BULBS = {
+    "5": ("wine-500", "wine-700"),   # red
+    "6": ("gold-200", "gold-500"),   # gold
+    "7": ("fir-500", "fir-800"),     # green
+    "8": ("snow-50", "frost-400"),   # white
+}
+
+
+def bulb_legend(frame):
+    """Frame 0 lights bulbs 1 and 3 and dims 2 and 4; frame 1 swaps them, so they twinkle."""
+    lg = {}
+    for i, (key, (on, off)) in enumerate(BULBS.items()):
+        lit = (i + frame) % 2 == 0
+        lg[key] = PALETTE[on if lit else off]
+    return lg
+
 
 # ---------- free plot ----------
 # Pegs and a frost rope mark the plot; a wooden sign with a plus invites a trader.
@@ -205,13 +225,13 @@ def build():
     for cat, (top, bottom) in GOODS.items():
         roof, shade = ROOF[cat]
         s = sprite(32, 16)
-        for frame, (x_on, x_off) in enumerate([("gold-500", "gold-200"), ("gold-200", "gold-500")]):
+        for frame in range(2):
             rows = []
             for r in HUT:
                 r = r.replace("11111111", top).replace("22222222", bottom)
                 rows.append(r)
-            # bulbs X and Y swap brightness each frame, so the garland twinkles
-            blit(s, rows, {"R": C[roof], "r": C[shade], "X": C[x_on], "Y": C[x_off]}, ox=frame * 16)
+            # neighbouring bulbs swap between lit and dim each frame, so the lights twinkle
+            blit(s, rows, {"R": C[roof], "r": C[shade], **bulb_legend(frame)}, ox=frame * 16)
         s.save_png(PUBLIC / f"hut-{cat}.png")
         huts[cat] = s
 
@@ -222,7 +242,7 @@ def build():
     for i, cat in enumerate(GOODS):
         rows = [r.replace("11111111", GOODS[cat][0]).replace("22222222", GOODS[cat][1]) for r in HUT]
         roof, shade = ROOF[cat]
-        blit(review, rows, {"R": C[roof], "r": C[shade], "X": C["gold-500"], "Y": C["gold-200"]}, ox=i * 16, oy=8)
+        blit(review, rows, {"R": C[roof], "r": C[shade], **bulb_legend(0)}, ox=i * 16, oy=8)
     blit(review, FREE, ox=4 * 16, oy=8)
     blit(review, FIR, ox=5 * 16, oy=0)
     blit(review, PATH, ox=6 * 16, oy=8)

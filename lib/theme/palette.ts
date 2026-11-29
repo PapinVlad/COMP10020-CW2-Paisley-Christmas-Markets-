@@ -58,6 +58,8 @@ export const contrastPairs: readonly {
   { fg: "wine-700", bg: "snow-50", use: "Error messages", min: 4.5 },
   { fg: "fir-800", bg: "snow-50", use: "Success messages", min: 4.5 },
   { fg: "night-950", bg: "snow-200", use: "Text on snow panels", min: 4.5 },
+  // Shaded sections carry snowflakes in snow-50: text there must pass on snow-200 and snow-50.
+  { fg: "wood-700", bg: "snow-200", use: "Hints and muted text on snow panels", min: 4.5 },
   { fg: "night-950", bg: "gold-500", use: "Primary button label", min: 4.5 },
   { fg: "night-950", bg: "gold-200", use: "Primary button label, hover", min: 4.5 },
   { fg: "snow-50", bg: "wood-700", use: "Plank button label", min: 4.5 },

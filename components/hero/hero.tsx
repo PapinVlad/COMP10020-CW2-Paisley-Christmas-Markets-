@@ -3,6 +3,7 @@ import type { Market } from "@/lib/data/types";
 import { formatDateRange } from "@/lib/markets/format";
 import { marketPaths } from "@/lib/site";
 import { MotionToggle } from "./motion-toggle";
+import { NightScene } from "./night-scene";
 import { OpenStatus } from "./open-status";
 import { Snowfall } from "./snowfall";
 import { ARCH_H, ARCH_W, Schwibbogen } from "./schwibbogen";
@@ -11,11 +12,14 @@ import { ARCH_H, ARCH_W, Schwibbogen } from "./schwibbogen";
  * The first viewport: the market's name over a night sky, when it is on and
  * whether it is open right now, the two things visitors came to do, and Santa
  * waving from inside a candle arch, standing on the snow the page is made of.
+ * Behind them, from the back: the night scene (stars, moon, a distant town),
+ * then the falling snow, then the content.
  */
 export function Hero({ market }: { market: Market }) {
   const paths = marketPaths(market.slug);
   return (
-    <section aria-labelledby="hero-title" className="on-night relative overflow-hidden bg-night-800 text-snow-50">
+    <section aria-labelledby="hero-title" className="hero on-night relative overflow-hidden bg-night-800 text-snow-50">
+      <NightScene />
       <Snowfall />
       <div className="relative mx-auto flex max-w-6xl flex-col items-center gap-5 px-4 pt-14 text-center">
         <h1 id="hero-title" className="font-display text-5xl leading-none text-balance text-gold-200 sm:text-7xl">

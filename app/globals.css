@@ -395,14 +395,13 @@ a,
 
 /* ---------- String lights ---------- */
 
-.garland-bulb-a {
-  fill: var(--gold-500);
-}
-.garland-bulb-b {
-  fill: var(--gold-200);
+/* Each bulb carries its own lit/dim pair (--bulb-on/--bulb-off, palette tokens set in
+   components/garland.tsx). Still, every bulb is lit. */
+.garland-bulb {
+  fill: var(--bulb-on);
 }
 @media (prefers-reduced-motion: no-preference) {
-  /* Bulbs swap brightness in two hard steps, like old filament lights. */
+  /* Neighbouring bulbs swap between lit and dim in two hard steps, like old filament lights. */
   .garland-bulb-a {
     animation: twinkle 1.6s steps(1, end) infinite;
   }
@@ -417,11 +416,11 @@ a,
 @keyframes twinkle {
   0%,
   49.9% {
-    fill: var(--gold-500);
+    fill: var(--bulb-on);
   }
   50%,
   100% {
-    fill: var(--gold-200);
+    fill: var(--bulb-off);
   }
 }
 
@@ -611,20 +610,167 @@ a,
 
 /* ---------- Hero: Santa in the candle arch ---------- */
 
-/* Arch and Santa share one whole-number scale: ×2 on phones, ×3 on tablets, ×4 on desktops. */
-.hero-stage {
+/* Arch, Santa and the night scene share one whole-number scale: ×2 on phones, ×3 on tablets, ×4 on desktops. */
+.hero {
   --s: 2;
-  width: calc(var(--aw) * var(--s) * 1px);
-  height: calc(var(--ah) * var(--s) * 1px);
 }
 @media (min-width: 640px) {
-  .hero-stage {
+  .hero {
     --s: 3;
   }
 }
 @media (min-width: 1024px) {
-  .hero-stage {
+  .hero {
     --s: 4;
+  }
+}
+.hero-stage {
+  width: calc(var(--aw) * var(--s) * 1px);
+  height: calc(var(--ah) * var(--s) * 1px);
+}
+
+/* ---------- Hero night scene (components/hero/night-scene.tsx) ---------- */
+
+/* The town stands on the snow edge (12 px, the SnowEdge strip) and is centred under the arch. */
+.night-skyline {
+  position: absolute;
+  left: 50%;
+  bottom: 12px;
+  width: calc(800px * var(--s));
+  height: calc(64px * var(--s));
+  translate: -50% 0;
+}
+/* The moon never sits behind the text above the arch. On phones the arch is nearly as wide
+   as the screen, so the moon tucks into the free corner above its right shoulder; from 640 px
+   up it hangs outside the arch, to the right of its shoulder. */
+.night-scene {
+  /* The moon's top-left corner, in art pixels from the arch's centre line and from the ground. */
+  --moon-x: 44;
+  --moon-y: 64;
+}
+@media (min-width: 640px) {
+  .night-scene {
+    --moon-x: 72;
+    --moon-y: 62;
+  }
+}
+.night-moon {
+  position: absolute;
+  left: calc(50% + var(--moon-x) * var(--s) * 1px);
+  bottom: calc(12px + var(--moon-y) * var(--s) * 1px);
+  width: calc(24px * var(--s));
+  height: calc(24px * var(--s));
+}
+
+/* The sleigh (46 x 13) is placed centred on the moon; the flight is a translate from there.
+   It does not exist for reduced motion. */
+.night-sleigh {
+  display: none;
+  position: absolute;
+  left: calc(50% + (var(--moon-x) + 12 - 23) * var(--s) * 1px);
+  bottom: calc(12px + (var(--moon-y) + 12 - 6) * var(--s) * 1px);
+  width: calc(46px * var(--s));
+  height: calc(13px * var(--s));
+}
+@media (prefers-reduced-motion: no-preference) {
+  .night-sleigh {
+    display: block;
+    /* First take-off 4 s after load, then every 20 s. */
+    animation: sleigh-fly 20s linear 4s infinite both;
+  }
+  .sleigh-frame-a {
+    animation: sleigh-legs 0.3s steps(1, end) infinite;
+  }
+  .sleigh-frame-b {
+    animation: sleigh-legs 0.3s steps(1, end) -0.15s infinite;
+  }
+  [data-motion="paused"] .night-sleigh,
+  [data-motion="paused"] .sleigh-frame-a,
+  [data-motion="paused"] .sleigh-frame-b {
+    animation-play-state: paused;
+  }
+}
+/* Take off from behind the houses inside the arch (centre 20 art px right of Santa's middle,
+   on the ground), climb steeply through the moon, level out and leave off the right edge.
+   It moves in whole-pixel-ish steps, like a sprite, and waits off-screen for the rest of the cycle;
+   the jump back to the start happens while the town hides it. */
+@keyframes sleigh-fly {
+  0% {
+    translate: calc((20 - var(--moon-x) - 12) * var(--s) * 1px) calc((var(--moon-y) + 12 - 6) * var(--s) * 1px);
+    animation-timing-function: steps(30, end);
+  }
+  6% {
+    translate: 0 0;
+    animation-timing-function: steps(70, end);
+  }
+  20%,
+  100% {
+    translate: calc(200 * var(--s) * 1px) calc(-60 * var(--s) * 1px);
+  }
+}
+@keyframes sleigh-legs {
+  0%,
+  49.9% {
+    visibility: visible;
+  }
+  50%,
+  100% {
+    visibility: hidden;
+  }
+}
+.night-star,
+.night-star-dot {
+  position: absolute;
+}
+.night-star {
+  width: calc(3px * var(--s));
+  height: calc(3px * var(--s));
+}
+.night-star-dot {
+  width: calc(1px * var(--s));
+  height: calc(1px * var(--s));
+  background: var(--frost-400);
+}
+.night-star-arms {
+  fill: var(--frost-400);
+}
+.wheel-light {
+  fill: var(--gold-200);
+}
+@media (prefers-reduced-motion: no-preference) {
+  /* A few stars blink their arms in two hard steps, each on its own beat. */
+  .night-twinkle {
+    animation: star-twinkle 2.4s steps(1, end) infinite;
+    animation-delay: calc(var(--i) * -0.7s);
+  }
+  /* Two of the eight cabin lights are lit at a time, and the pair steps round the wheel. */
+  .wheel-light {
+    animation: wheel-chase 1.6s steps(1, end) infinite;
+    animation-delay: calc(var(--i) * 0.2s - 1.6s);
+  }
+  [data-motion="paused"] .night-twinkle,
+  [data-motion="paused"] .wheel-light {
+    animation-play-state: paused;
+  }
+}
+@keyframes star-twinkle {
+  0%,
+  59.9% {
+    fill: var(--frost-400);
+  }
+  60%,
+  100% {
+    fill: transparent;
+  }
+}
+@keyframes wheel-chase {
+  0%,
+  24.9% {
+    fill: var(--gold-200);
+  }
+  25%,
+  100% {
+    fill: var(--night-600);
   }
 }
 .sprite-santa {
@@ -778,6 +924,24 @@ a,
 /* The string lights glow: a soft halo round the bulbs, still (it does not move, so it stays under reduced motion). */
 .garland {
   filter: drop-shadow(0 0 3px color-mix(in srgb, var(--gold-200) 70%, transparent));
+}
+
+/* Shaded sections (Snow Shade): sparse pixel snowflakes, a shade lighter than the ground.
+   A 64-art-pixel tile (one big flake, one small, two sparks, four specks) at the UI scale (--px), drawn as a mask so the flakes take the
+   theme's --snow-50. Lighter than the ground, they can only raise the contrast of the
+   dark text above them. Static: nothing here moves. The section's content sits above
+   the layer because it is positioned (.relative) and comes later. */
+.snow-pattern {
+  position: relative;
+}
+.snow-pattern::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-color: var(--snow-50);
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64' shape-rendering='crispEdges'%3E%3Cpath d='M9 9h1v1h-1zM7 10h1v1h-1zM9 10h1v1h-1zM11 10h1v1h-1zM8 11h3v1h-3zM6 12h3v1h-3zM10 12h3v1h-3zM8 13h3v1h-3zM7 14h1v1h-1zM9 14h1v1h-1zM11 14h1v1h-1zM9 15h1v1h-1zM41 37h1v1h-1zM43 37h1v1h-1zM45 37h1v1h-1zM42 38h3v1h-3zM41 39h2v1h-2zM44 39h2v1h-2zM42 40h3v1h-3zM41 41h1v1h-1zM43 41h1v1h-1zM45 41h1v1h-1zM26 52h1v1h-1zM25 53h1v1h-1zM27 53h1v1h-1zM26 54h1v1h-1zM53 14h1v1h-1zM52 15h1v1h-1zM54 15h1v1h-1zM53 16h1v1h-1zM31 23h1v1h-1zM58 58h1v1h-1zM15 40h1v1h-1zM47 2h1v1h-1z'/%3E%3C/svg%3E") 0 0 / calc(var(--px) * 64) repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64' shape-rendering='crispEdges'%3E%3Cpath d='M9 9h1v1h-1zM7 10h1v1h-1zM9 10h1v1h-1zM11 10h1v1h-1zM8 11h3v1h-3zM6 12h3v1h-3zM10 12h3v1h-3zM8 13h3v1h-3zM7 14h1v1h-1zM9 14h1v1h-1zM11 14h1v1h-1zM9 15h1v1h-1zM41 37h1v1h-1zM43 37h1v1h-1zM45 37h1v1h-1zM42 38h3v1h-3zM41 39h2v1h-2zM44 39h2v1h-2zM42 40h3v1h-3zM41 41h1v1h-1zM43 41h1v1h-1zM45 41h1v1h-1zM26 52h1v1h-1zM25 53h1v1h-1zM27 53h1v1h-1zM26 54h1v1h-1zM53 14h1v1h-1zM52 15h1v1h-1zM54 15h1v1h-1zM53 16h1v1h-1zM31 23h1v1h-1zM58 58h1v1h-1zM15 40h1v1h-1zM47 2h1v1h-1z'/%3E%3C/svg%3E") 0 0 / calc(var(--px) * 64) repeat;
 }
 
 /* A <details> that says it opens: "Show" when closed, "Hide" when open (the triangle is gone with display:flex). */

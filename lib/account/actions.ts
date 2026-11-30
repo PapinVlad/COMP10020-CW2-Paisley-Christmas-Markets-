@@ -3,15 +3,13 @@
 import { updateTag } from "next/cache";
 import { redirect } from "next/navigation";
 import type { FieldErrors } from "@/lib/auth/schemas";
-import demoAccounts from "@/lib/auth/demo-accounts.json";
+import { isDemoAccount } from "@/lib/auth/demo";
 import { loginPath } from "@/lib/auth/redirect";
 import { getCurrentUser } from "@/lib/auth/session";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
 
 export type DeleteState = { fieldErrors?: FieldErrors; formError?: string };
-
-const DEMO_EMAILS = new Set(demoAccounts.map((a) => a.email));
 
 /** Marketing e-mails yes/no. A change of mind is a new consent row, with its time (the table is append-only). */
 export async function setMarketingConsent(form: FormData) {
@@ -55,7 +53,7 @@ export async function deleteAccount(_prev: DeleteState, form: FormData): Promise
   if (typed !== (user.email ?? "").toLowerCase()) {
     return { fieldErrors: { confirm_email: "That is not the email address of this account" } };
   }
-  if (DEMO_EMAILS.has(typed)) {
+  if (isDemoAccount(typed)) {
     return { formError: "The demo accounts cannot be deleted, so that everyone can keep trying the site. Create your own account to try deleting it." };
   }
 

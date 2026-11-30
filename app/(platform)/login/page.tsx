@@ -2,9 +2,8 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { AuthPanel } from "@/components/auth/auth-panel";
-import { DemoAccounts, SignInForm, SignUpForm } from "@/components/auth/auth-forms";
+import { SignInForm, SignUpForm } from "@/components/auth/auth-forms";
 import { PageIntro } from "@/components/page-intro";
-import demoAccounts from "@/lib/auth/demo-accounts.json";
 import { applyTarget, homeForRole, loginPath, safeNextPath } from "@/lib/auth/redirect";
 import { getCurrentUser } from "@/lib/auth/session";
 import { getMarketBySlug } from "@/lib/data";
@@ -81,10 +80,7 @@ export default async function LoginPage({ searchParams }: PageProps<"/login">) {
           {mode === "signup" ? <SignUpForm next={next} /> : <SignInForm next={next} />}
         </AuthPanel>
 
-        {mode === "signin" ? (
-          // Applying for a plot is a trader task, so the trader account comes first there.
-          <DemoAccounts accounts={target ? [...demoAccounts].sort((a) => (a.role === "trader" ? -1 : 1)) : demoAccounts} />
-        ) : (
+        {mode === "signup" ? (
           <section aria-labelledby="why-account" className="flex flex-col gap-3">
             <h2 id="why-account" className="font-pixel text-2xl leading-tight">
               What we keep
@@ -100,7 +96,7 @@ export default async function LoginPage({ searchParams }: PageProps<"/login">) {
               </Link>
             </p>
           </section>
-        )}
+        ) : null}
       </div>
     </>
   );

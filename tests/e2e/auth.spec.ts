@@ -36,13 +36,13 @@ async function signIn(page: Page, email: string, password: string) {
 }
 
 test.describe("sign in", () => {
-  test("the demo trader's details fill the form, and signing in lands on My applications", async ({ page }) => {
+  test("the trader types their details and lands on My applications", async ({ page }) => {
     await page.goto("/login");
     await expect(page.getByRole("link", { name: "Sign in", exact: true }).first()).toBeVisible();
-    await page.getByRole("button", { name: "Use the trader details" }).click();
-    await expect(page.getByRole("status").filter({ hasText: "trader details are filled in" })).toBeVisible();
-    await expect(page.locator("#sign-in-form").getByRole("button", { name: "Sign in" })).toBeFocused();
-    await page.keyboard.press("Enter");
+    // The demo details are not published on the page (they are in the report only).
+    await expect(page.getByRole("heading", { name: "Demo accounts" })).toHaveCount(0);
+    await expect(page.locator("main")).not.toContainText(trader.password);
+    await signIn(page, trader.email, trader.password);
     await expect(page).toHaveURL(/\/trader$/);
 
     // The header now offers the trader's own pages and a way out, and nothing for other roles.
@@ -113,8 +113,6 @@ test.describe("sign in", () => {
     await page.goto("/login?next=/paisley/apply/A3");
     await expect(page.locator("main")).toContainText("You are applying for plot A3 at Paisley Christmas Markets");
     await expect(page.getByRole("link", { name: "Back to the market map" })).toHaveAttribute("href", "/paisley#map");
-    // the trader demo account is listed first here
-    await expect(page.getByRole("button", { name: /^Use the .* details$/ }).first()).toHaveText("Use the trader details");
     await expect(page.getByRole("link", { name: "Create account" })).toHaveAttribute("href", "/login?mode=signup&next=%2Fpaisley%2Fapply%2FA3");
     await signIn(page, trader.email, trader.password);
     await expect(page).toHaveURL(/\/paisley\/apply\/A3$/);

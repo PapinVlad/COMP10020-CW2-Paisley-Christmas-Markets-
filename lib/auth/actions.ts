@@ -2,6 +2,7 @@
 
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
+import { DEMO_PASSWORD_MESSAGE, isDemoAccount } from "@/lib/auth/demo";
 import { authErrorMessage } from "@/lib/auth/errors";
 import { homeForRole, safeNextPath, type Role } from "@/lib/auth/redirect";
 import {
@@ -12,6 +13,7 @@ import {
   signUpSchema,
   type FieldErrors,
 } from "@/lib/auth/schemas";
+import { getCurrentUser } from "@/lib/auth/session";
 import { getDefaultMarketSlug } from "@/lib/markets/slug";
 import { createClient } from "@/lib/supabase/server";
 
@@ -129,6 +131,10 @@ export async function requestPasswordReset(_prev: AuthFormState, form: FormData)
 export async function updatePassword(_prev: AuthFormState, form: FormData): Promise<AuthFormState> {
   const parsed = newPasswordSchema.safeParse({ password: text(form, "password"), confirm: text(form, "confirm") });
   if (!parsed.success) return { fieldErrors: fieldErrorsOf(parsed.error) };
+
+  // A signed-in demo user can open this page directly; the shared password must stay.
+  const user = await getCurrentUser();
+  if (isDemoAccount(user?.email)) return { formError: DEMO_PASSWORD_MESSAGE };
 
   const supabase = await createClient();
   const { data, error } = await supabase.auth.updateUser({ password: parsed.data.password });

@@ -46,8 +46,6 @@ function Submit({ pending, idle, busy }: { pending: boolean; idle: string; busy:
   );
 }
 
-export type DemoAccount = { role: string; label: string; email: string; password: string };
-
 export const SIGN_IN_FORM_ID = "sign-in-form";
 
 export function SignInForm({ next }: { next: string | null }) {
@@ -81,59 +79,6 @@ export function SignInForm({ next }: { next: string | null }) {
       </div>
       <Submit pending={pending} idle="Sign in" busy="Signing in…" />
     </form>
-  );
-}
-
-/**
- * The demo accounts, with a button that fills them into the sign-in form.
- * Without JavaScript the details are still there to type.
- */
-export function DemoAccounts({ accounts }: { accounts: DemoAccount[] }) {
-  const [filled, setFilled] = useState<string | null>(null);
-
-  function fill(account: DemoAccount) {
-    const form = document.getElementById(SIGN_IN_FORM_ID);
-    if (!(form instanceof HTMLFormElement)) return;
-    const email = form.elements.namedItem("email");
-    const password = form.elements.namedItem("password");
-    if (email instanceof HTMLInputElement) email.value = account.email;
-    if (password instanceof HTMLInputElement) password.value = account.password;
-    setFilled(account.label);
-    form.querySelector<HTMLButtonElement>('button[type="submit"]')?.focus();
-  }
-
-  return (
-    <section aria-labelledby="demo-accounts" className="flex flex-col gap-4">
-      <h2 id="demo-accounts" className="font-pixel text-2xl leading-tight">
-        Demo accounts
-      </h2>
-      <p className="max-w-prose">This is a demonstration site. Sign in as one of these fictional people to try each role.</p>
-      <ul className="flex flex-col gap-5">
-        {accounts.map((a) => (
-          <li key={a.email} className="flex flex-col gap-3 border-t-4 border-gold-500 pt-4">
-            <h3 className="font-pixel text-xl leading-tight">{a.label}</h3>
-            <dl className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-4 gap-y-1">
-              <dt className="text-wood-700">Email</dt>
-              <dd className="font-bold break-all">{a.email}</dd>
-              <dt className="text-wood-700">Password</dt>
-              <dd className="font-mono break-all">{a.password}</dd>
-            </dl>
-            <div>
-              <button
-                type="button"
-                onClick={() => fill(a)}
-                className="inline-flex min-h-11 cursor-pointer items-center font-bold underline underline-offset-4 hover:text-wood-700"
-              >
-                Use the {a.label.toLowerCase()} details
-              </button>
-            </div>
-          </li>
-        ))}
-      </ul>
-      <p role="status" className="min-h-6 text-base text-ink-muted">
-        {filled ? `The ${filled.toLowerCase()} details are filled in. Press Sign in.` : ""}
-      </p>
-    </section>
   );
 }
 

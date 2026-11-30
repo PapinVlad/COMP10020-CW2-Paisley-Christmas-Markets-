@@ -1,6 +1,7 @@
 // @vitest-environment node
 import { describe, expect, it } from "vitest";
 import demoAccounts from "@/lib/auth/demo-accounts.json";
+import { isDemoAccount } from "@/lib/auth/demo";
 import { authErrorMessage } from "@/lib/auth/errors";
 import { applyTarget, homeForRole, loginPath, safeNextPath } from "@/lib/auth/redirect";
 import { fieldErrorsOf, newPasswordSchema, resetRequestSchema, signInSchema, signUpSchema } from "@/lib/auth/schemas";
@@ -155,5 +156,16 @@ describe("demo accounts", () => {
       expect(a.email).toMatch(/@example\.com$/);
       expect(signUpSchema.safeParse({ email: a.email, password: a.password, privacy: "on" }).success).toBe(true);
     }
+  });
+
+  it("recognises the demo e-mails, whatever the case or spaces, and nothing else", () => {
+    for (const a of demoAccounts) {
+      expect(isDemoAccount(a.email)).toBe(true);
+      expect(isDemoAccount(` ${a.email.toUpperCase()} `)).toBe(true);
+    }
+    expect(isDemoAccount("someone@example.com")).toBe(false);
+    expect(isDemoAccount("")).toBe(false);
+    expect(isDemoAccount(null)).toBe(false);
+    expect(isDemoAccount(undefined)).toBe(false);
   });
 });

@@ -100,6 +100,20 @@ test("the demo trader sees their data but cannot delete the shared account", asy
   await expectNoSeriousA11yViolations(page);
 });
 
+test("the demo trader cannot change the shared password", async ({ page }) => {
+  await signIn(page, demoTrader.email, demoTrader.password);
+  await expect(page.getByRole("heading", { level: 1, name: "My data" })).toBeVisible();
+  // Signed in, the new-password page is reachable without a reset e-mail.
+  // The same password is typed, so a missing guard cannot lock anyone out.
+  await page.goto("/login/new-password");
+  const form = page.locator("main form");
+  await form.getByLabel("New password").fill(demoTrader.password);
+  await form.getByLabel("Type it again").fill(demoTrader.password);
+  await form.getByRole("button", { name: "Save new password" }).click();
+  await expect(page.getByText("This is a shared demo account, so its password cannot be changed.")).toBeVisible();
+  await expect(page).toHaveURL(/\/login\/new-password$/);
+});
+
 test("a trader sees, exports and changes their data, then deletes everything", async ({ page }) => {
   await signIn(page, world.email, world.password);
   const width = page.viewportSize()!.width;

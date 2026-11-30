@@ -11,7 +11,7 @@ import { setMarketingConsent } from "@/lib/account/actions";
 import { currentMarketing, getMyData } from "@/lib/account/server";
 import { formatApplicationDate } from "@/lib/applications/format";
 import type { ApplicationStatus } from "@/lib/applications/schema";
-import demoAccounts from "@/lib/auth/demo-accounts.json";
+import { isDemoAccount } from "@/lib/auth/demo";
 import { loginPath } from "@/lib/auth/redirect";
 import { getCurrentUser } from "@/lib/auth/session";
 import { categoryStyle, type StallCategory } from "@/lib/theme/categories";
@@ -51,7 +51,7 @@ export default async function AccountPage({ searchParams }: PageProps<"/account"
   const [data, sp] = await Promise.all([getMyData(user), searchParams]);
   const marketing = currentMarketing(data.consents);
   const consentResult = one(sp.consent);
-  const isDemo = demoAccounts.some((a) => a.email === user.email);
+  const isDemo = isDemoAccount(user.email);
 
   return (
     <>

@@ -14,14 +14,14 @@ Every market is a row of data with its own content and theme, so the same app se
 
 ## Demo accounts
 
-All people are fictional. These details are also shown on the sign-in page.
+All people are fictional. These details are not shown on the site; they are listed here and in the report only.
 
 | Role | Email | Password | Try |
 | --- | --- | --- | --- |
 | Organiser (admin) | organiser@example.com | Markthalle-Organiser-2026 | `/admin`: approve or reject applications, edit texts, hours, FAQ and theme |
 | Trader | trader@example.com | Markthalle-Trader-2026 | Claim a free plot on the map, then follow it on `/trader`; `/account` for My data |
 
-The demo accounts cannot be deleted; create your own account to try deleting one. Recreate or reset the demo accounts with `npm run db:demo-accounts` (needs `SUPABASE_SECRET_KEY` in `.env.local`).
+The demo accounts cannot be deleted and their passwords cannot be changed; create your own account to try either. Recreate or reset the demo accounts with `npm run db:demo-accounts` (needs `SUPABASE_SECRET_KEY` in `.env.local`).
 
 ## Tech stack
 
